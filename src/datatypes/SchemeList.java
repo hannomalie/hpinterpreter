@@ -2,10 +2,11 @@ package datatypes;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 
-public class SchemeList extends SchemeExpression {
+public class SchemeList extends SchemeExpression implements Iterable<SchemeExpression>{
 
 	private List<SchemeExpression> list;
 
@@ -48,6 +49,11 @@ public class SchemeList extends SchemeExpression {
 	}
 	
 	@Override
+	public String getIdentifier() {
+		return "list";
+	};
+	
+	@Override
 	public String toString() {
 		String string = "list..";
 		
@@ -59,6 +65,11 @@ public class SchemeList extends SchemeExpression {
 //			string += dt.toString() + " ";
 //		}
 		return string.trim();
+	}
+	@Override
+	public Iterator<SchemeExpression> iterator() {
+		Iterator<SchemeExpression> it = list.iterator();
+		return it;
 	}
 	
 }

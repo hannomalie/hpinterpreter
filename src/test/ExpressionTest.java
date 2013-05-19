@@ -26,7 +26,7 @@ public class ExpressionTest {
 		SchemeList result = parser.parseAll("(begin (+ 1 1) (+ 2 2))");
 		
 		Assert.assertTrue(result instanceof SchemeList);
-		Assert.assertEquals(null, result.getValue());
+		Assert.assertEquals("", result.getValue());
 		SchemeList beginList = result.first();
 		Assert.assertTrue(beginList instanceof SchemeList);
 		Assert.assertEquals("begin", beginList.getList().get(0).getValue());
@@ -40,7 +40,7 @@ public class ExpressionTest {
 		SchemeList defineList = parser.parseAll("(define add (lambda (num1 num2) (+ num1 num2)))");
 		
 		Assert.assertTrue(defineList instanceof SchemeList);
-		Assert.assertEquals(null, defineList.getValue());
+		Assert.assertEquals("", defineList.getValue());
 		Assert.assertEquals("define", defineList.getList().get(0).getValue());
 		Assert.assertTrue(defineList.getList().get(2) instanceof SchemeList);
 		SchemeList lambdaList = (SchemeList) defineList.getList().get(2);
@@ -53,7 +53,7 @@ public class ExpressionTest {
 	public void complexParsing() throws SyntaxErrorException {
 		SchemeList dt = parser.parseAll("(+ 1 (+ 1 2))");
 		Assert.assertTrue(dt instanceof SchemeList);
-		Assert.assertEquals(null, dt.getValue());
+		Assert.assertEquals("", dt.getValue());
 		Assert.assertTrue(dt.getList().get(0) instanceof SchemeExpression);
 		Assert.assertEquals("+", dt.getList().get(0).getValue());
 		Assert.assertEquals("1", dt.getList().get(1).getValue());

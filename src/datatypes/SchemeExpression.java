@@ -5,8 +5,15 @@ import java.util.List;
 import javax.swing.tree.DefaultMutableTreeNode;
 
 public class SchemeExpression extends DefaultMutableTreeNode {
+
+	private final static SchemeList FALSELIST = new SchemeList();
+	private final static SchemeList TRUELIST = new SchemeList();
 	
-	private String value;
+	static {
+		TRUELIST.add(new SchemeInt("0"));
+	}
+	
+	private String value = "";
 	
 	public SchemeExpression(String value) {
 		this.value = value;
@@ -21,10 +28,21 @@ public class SchemeExpression extends DefaultMutableTreeNode {
 	public void setValue(String value) {
 		this.value = value;
 	}
+	
+	public String getIdentifier() {
+		return "expression";
+	}
 
 	@Override
 	public String toString() {
 		return value;
+	}
+
+	public final static SchemeList FALSE() {
+		return FALSELIST;
+	}
+	public final static SchemeList TRUE() {
+		return TRUELIST;
 	}
 	
 }

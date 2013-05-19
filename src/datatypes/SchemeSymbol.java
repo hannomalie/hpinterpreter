@@ -1,0 +1,19 @@
+package datatypes;
+
+public class SchemeSymbol extends SchemeExpression{
+	public SchemeSymbol(String string) {
+		super(string);
+	}
+
+	public SchemeSymbol() {
+	}
+
+	@Override
+	public String getIdentifier() {
+		return "symbol";
+	}
+
+	public String getPattern() {
+		return "[a-zA-Z-_$]+";
+	}
+}
