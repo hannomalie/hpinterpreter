@@ -1,0 +1,64 @@
+package datatypes;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+
+public class SchemeList extends SchemeExpression {
+
+	private List<SchemeExpression> list;
+
+	public List<SchemeExpression> getList() {
+		return list;
+	}
+	public SchemeList(String input) {
+		// TODO Auto-generated constructor stub
+	}
+	public SchemeList(List<SchemeExpression> list) {
+		this.list = list;
+	}
+
+	public SchemeList() {
+		list = new ArrayList<SchemeExpression>();
+	}
+	
+
+	public SchemeList first() {
+		if (list == null || list.size() == 0) {
+			return new SchemeList();
+		}
+
+		List<SchemeExpression> copy = new ArrayList<>();
+		copy.add(list.get(0));
+		return new SchemeList(copy);
+	}
+	public SchemeList rest() {
+		if (list == null || list.size() == 0) {
+			return new SchemeList();
+		}
+		
+		List<SchemeExpression> copy = new ArrayList<>();
+		copy.addAll(list);
+		return new SchemeList(copy.subList(1, copy.size()));
+	}
+	
+	public void add(SchemeExpression ex) {
+		list.add(ex);
+	}
+	
+	@Override
+	public String toString() {
+		String string = "list..";
+		
+//		if (list == null) {
+//			return string;
+//		}
+//		
+//		for (SchemeExpression dt : list) {
+//			string += dt.toString() + " ";
+//		}
+		return string.trim();
+	}
+	
+}
