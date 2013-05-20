@@ -1,15 +1,14 @@
 package test;
 
 import junit.framework.Assert;
+import main.SchemeEvaluator;
+import main.SchemeParser;
 
 import org.junit.Test;
 
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
-import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeParser;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolAlreadeDefinedException;

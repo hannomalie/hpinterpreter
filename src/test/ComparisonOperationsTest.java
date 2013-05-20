@@ -2,15 +2,16 @@ package test;
 
 import junit.framework.Assert;
 
+import main.SchemeEvaluator;
+import main.SchemeParser;
+
 import org.junit.Test;
 
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeParser;
 import exceptions.InvalidParameterCountException;
 import exceptions.SymbolNotDefinedException;
 
@@ -29,7 +30,7 @@ public class ComparisonOperationsTest {
 	@Test(expected=InvalidParameterCountException.class)
 	public void lessThanException() throws SymbolNotDefinedException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(< 1 2 2)");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		evaluator.evaluate(ex, new Environment());
 	}
 
 	@Test

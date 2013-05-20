@@ -1,11 +1,12 @@
 package test;
 
+import main.SchemeParser;
+
 import org.junit.Assert;
 import org.junit.Test;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
-import datatypes.SchemeParser;
 import exceptions.SyntaxErrorException;
 
 public class ExpressionTest {

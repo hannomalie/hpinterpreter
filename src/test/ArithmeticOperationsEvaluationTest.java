@@ -1,15 +1,15 @@
 package test;
 
 import junit.framework.Assert;
+import main.SchemeEvaluator;
+import main.SchemeParser;
 
 import org.junit.Test;
 
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
-import datatypes.SchemeParser;
 import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
@@ -44,7 +44,7 @@ public class ArithmeticOperationsEvaluationTest {
 	@Test(expected=InvalidDataTypeException.class)
 	public void stringMinusException() throws SymbolNotDefinedException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(- \"test\" \"xxx\")");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		evaluator.evaluate(ex, new Environment());
 	}
 
 	@Test

@@ -3,13 +3,12 @@ package builtins;
 import java.util.ArrayList;
 import java.util.List;
 
+import main.SchemeEvaluator;
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.SymbolNotDefinedException;
@@ -33,7 +32,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 				throw new InvalidParameterCountException();
 			}
 			
-			Class c = haveAllCommonDataType(paramsEvaluated);
+			Class<?> c = haveAllCommonDataType(paramsEvaluated);
 			
 			if (SchemeInt.class.equals(c)) {
 				int first = Integer.parseInt(paramsEvaluated.get(0).getValue());

@@ -1,13 +1,13 @@
 package datatypes;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
 import exceptions.InvalidDataTypeException;
 
 
+@SuppressWarnings("serial")
 public class SchemeList extends SchemeExpression implements Iterable<SchemeExpression>{
 
 	private List<SchemeExpression> list;

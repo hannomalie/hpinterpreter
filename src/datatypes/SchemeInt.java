@@ -1,5 +1,6 @@
 package datatypes;
 
+@SuppressWarnings("serial")
 public class SchemeInt extends SchemeExpression implements BuiltInDatatype {
 
 	public SchemeInt(String string) {

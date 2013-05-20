@@ -1,11 +1,9 @@
 package main;
 
 import java.awt.Color;
-import java.util.regex.Pattern;
 
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.DefaultHighlighter.DefaultHighlightPainter;
-import javax.swing.text.LayeredHighlighter.LayerPainter;
 
 public class TextHighlighter {
 	
@@ -15,7 +13,6 @@ public class TextHighlighter {
 	public TextHighlighter(String pattern, Color color) {
 		highliter = new DefaultHighlighter.DefaultHighlightPainter(color);
 		this.pattern = pattern;
-		String cleanedPattern = pattern;
 	}
 
 

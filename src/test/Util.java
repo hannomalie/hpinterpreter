@@ -3,10 +3,11 @@ package test;
 import java.util.ArrayList;
 import java.util.List;
 
+import main.SchemeParser;
+
 import org.junit.Assert;
 import org.junit.Test;
 
-import datatypes.SchemeParser;
 
 public class Util {
 	SchemeParser parser = new SchemeParser();
@@ -14,7 +15,7 @@ public class Util {
 	@Test
 	public void tokenize() {
 		List<String> tokens = parser.tokenize("(axc , b)");
-		List<String> splitted = new ArrayList();
+		List<String> splitted = new ArrayList<String>();
 		splitted.add("(");
 		splitted.add("axc");
 		splitted.add(",");

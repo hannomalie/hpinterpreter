@@ -1,25 +1,15 @@
 package builtins;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
-import datatypes.SchemeFloat;
-import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.SymbolNotDefinedException;
 
 public class RestOperation extends BuiltInOperation {
 		
-		private SchemeEvaluator evaluator;
-		
-		public RestOperation(SchemeEvaluator evaluator) {
-			this.evaluator = evaluator;
+		public RestOperation() {
 		}
 	
 		@Override
@@ -31,7 +21,7 @@ public class RestOperation extends BuiltInOperation {
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
-				SchemeExpression evaluatedParam = evaluator.evaluate(params.get(0), env);
+				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				return ((SchemeList) evaluatedParam).rest();
 			}
 			throw new InvalidDataTypeException();

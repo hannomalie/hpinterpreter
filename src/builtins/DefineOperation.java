@@ -1,15 +1,9 @@
 package builtins;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import main.SchemeEvaluator;
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
-import datatypes.SchemeFloat;
-import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
@@ -19,10 +13,8 @@ import exceptions.SymbolNotDefinedException;
 
 public class DefineOperation extends BuiltInOperation {
 		
-		private SchemeEvaluator evaluator;
 		
-		public DefineOperation(SchemeEvaluator evaluator) {
-			this.evaluator = evaluator;
+		public DefineOperation() {
 		}
 	
 		@Override
@@ -32,7 +24,7 @@ public class DefineOperation extends BuiltInOperation {
 				throw new InvalidParameterCountException();
 			}
 			
-			if (params.get(0).getValue().matches(evaluator._symbol)) {
+			if (params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
 				SchemeSymbol name = new SchemeSymbol(params.get(0).getValue());
 				SchemeExpression definition = params.get(1);
 				try {

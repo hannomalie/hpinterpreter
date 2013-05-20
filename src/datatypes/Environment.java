@@ -3,9 +3,6 @@ package datatypes;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.swing.text.StyledEditorKit.ForegroundAction;
-import javax.swing.text.html.HTMLDocument.Iterator;
-
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolAlreadeDefinedException;
 import exceptions.SymbolNotDefinedException;

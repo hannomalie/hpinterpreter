@@ -1,25 +1,16 @@
 package builtins;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import datatypes.Environment;
-import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
-import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.SymbolNotDefinedException;
 
 public class LengthOperation extends BuiltInOperation {
 		
-		private SchemeEvaluator evaluator;
-		
-		public LengthOperation(SchemeEvaluator evaluator) {
-			this.evaluator = evaluator;
+		public LengthOperation() {
 		}
 	
 		@Override
@@ -31,7 +22,7 @@ public class LengthOperation extends BuiltInOperation {
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
-				SchemeExpression evaluatedParam = evaluator.evaluate(params.get(0), env);
+				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));
 			}
 			throw new InvalidDataTypeException();

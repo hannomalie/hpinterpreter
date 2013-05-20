@@ -1,9 +1,8 @@
 package datatypes;
 
-import java.util.List;
-
 import javax.swing.tree.DefaultMutableTreeNode;
 
+@SuppressWarnings("serial")
 public class SchemeExpression extends DefaultMutableTreeNode {
 
 	private final static SchemeList FALSELIST = new SchemeList();

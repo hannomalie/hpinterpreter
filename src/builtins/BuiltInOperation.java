@@ -2,6 +2,7 @@ package builtins;
 
 import java.util.List;
 
+import main.SchemeUtility;
 import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
@@ -11,10 +12,12 @@ import exceptions.SymbolNotDefinedException;
 
 public abstract class BuiltInOperation {
 	
+	protected SchemeUtility su = SchemeUtility.getInstance();
+	
 	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException;
 	
-	protected Class haveAllCommonDataType(List<SchemeExpression> results) {
-		Class c = results.get(0).getClass();
+	protected Class<? extends SchemeExpression> haveAllCommonDataType(List<SchemeExpression> results) {
+		Class<? extends SchemeExpression> c = results.get(0).getClass();
 		
 		for (SchemeExpression schemeExpression : results) {
 			if (!c.isInstance(schemeExpression)) {

@@ -1,5 +1,6 @@
 package datatypes;
 
+@SuppressWarnings("serial")
 public class SchemeFloat extends SchemeExpression implements BuiltInDatatype {
 	
 	public SchemeFloat(String string) {

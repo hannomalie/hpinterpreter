@@ -1,5 +1,6 @@
 package datatypes;
 
+@SuppressWarnings("serial")
 public class SchemeSymbol extends SchemeExpression{
 	public SchemeSymbol(String string) {
 		super(string);
