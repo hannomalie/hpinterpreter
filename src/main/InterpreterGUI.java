@@ -43,8 +43,11 @@ import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
 
+import datatypes.SchemeEvaluator;
 import datatypes.SchemeParser;
 import datatypes.SchemeList;
+import exceptions.InvalidParameterCountException;
+import exceptions.SymbolNotDefinedException;
 
 public class InterpreterGUI {
 	JFrame mainFrame = new JFrame();
@@ -52,9 +55,11 @@ public class InterpreterGUI {
 	JMenuBar menuBar = new JMenuBar();
 	JMenu fileMenu = new JMenu("File");
 	JMenu codeMenu = new JMenu("Code");
+	JMenu consoleMenu = new JMenu("Console");
 	JMenuItem fileOpenMenuItem = new JMenuItem("Open");
 	JMenuItem parseMenuItem = new JMenuItem("Parse");
 	JMenuItem runMenuItem = new JMenuItem("Run");
+	JMenuItem clearConsoleMenuItem = new JMenuItem("Clear");
 	JTextPane editor = new JTextPane();
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
 	JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
@@ -65,8 +70,9 @@ public class InterpreterGUI {
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	JFileChooser fileChooser = new JFileChooser();
 	List<TextHighlighter> highliters = new ArrayList<>();
-	
+
 	SchemeParser parser = new SchemeParser();
+	SchemeEvaluator evaluator = new SchemeEvaluator();
 	
 	public InterpreterGUI() {
 
@@ -82,6 +88,7 @@ public class InterpreterGUI {
 
 		menuBar.add(fileMenu);
 		menuBar.add(codeMenu);
+		menuBar.add(consoleMenu);
 		fileMenu.add(fileOpenMenuItem);
 		fileOpenMenuItem.addActionListener(new ActionListener() {
 			
@@ -122,12 +129,8 @@ public class InterpreterGUI {
 				    javax.swing.text.AttributeSet aset = sc.addAttribute(SimpleAttributeSet.EMPTY, StyleConstants.Foreground, new Color(0,51,0));
 		    	Document doc = console.getDocument();
 		    	SchemeList result = new SchemeList();
-		    	try {
-		    		result = parser.parseAll(editor.getText());
-		    		doc.insertString(doc.getLength(), result.toString() + "\n", aset);
-				} catch (BadLocationException e1) {
-					e1.printStackTrace();
-				}
+		    	result = parser.parseAll(editor.getText());
+//		    		doc.insertString(doc.getLength(), result.toString() + "\n", aset);
 				JTree newAst = (parser.convert(result));
 				ast.setModel(newAst.getModel());
 				expandAll(ast);
@@ -142,12 +145,22 @@ public class InterpreterGUI {
 				    javax.swing.text.AttributeSet aset = sc.addAttribute(SimpleAttributeSet.EMPTY, StyleConstants.Foreground, new Color(0,51,0));
 
 		    	Document doc = console.getDocument();
-//		    	try {
-//					doc.insertString(doc.getLength(), parser.parseAll(editor.getText()).evaluate().toString() + "\n", aset);
-//				} catch (BadLocationException e1) {
-//					// TODO Auto-generated catch block
-//					e1.printStackTrace();
-//				}
+		    	try {
+		    		evaluator.evaluate(parser.parseAll(editor.getText()), new datatypes.Environment());
+//					doc.insertString(doc.getLength(), evaluator.evaluate(parser.parseAll(editor.getText()), new datatypes.Environment()).toString() + "\n", aset);
+				} catch (SymbolNotDefinedException | InvalidParameterCountException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
+			}
+		});
+		consoleMenu.add(clearConsoleMenuItem);
+		clearConsoleMenuItem.addActionListener(new ActionListener() {
+
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Document doc = console.getDocument();
+				console.setText("");
 			}
 		});
 		
