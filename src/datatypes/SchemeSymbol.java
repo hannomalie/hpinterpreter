@@ -14,6 +14,6 @@ public class SchemeSymbol extends SchemeExpression{
 	}
 
 	public String getPattern() {
-		return "[a-zA-Z-_$]+";
+		return "[a-zA-Z_$]+";
 	}
 }

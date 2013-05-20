@@ -8,6 +8,7 @@ public class SchemeExpression extends DefaultMutableTreeNode {
 
 	private final static SchemeList FALSELIST = new SchemeList();
 	private final static SchemeList TRUELIST = new SchemeList();
+	private final static SchemeList NIL = new SchemeList();
 	
 	static {
 		TRUELIST.add(new SchemeInt("0"));
@@ -43,6 +44,9 @@ public class SchemeExpression extends DefaultMutableTreeNode {
 	}
 	public final static SchemeList TRUE() {
 		return TRUELIST;
+	}
+	public final static SchemeList NIL() {
+		return NIL;
 	}
 	
 }

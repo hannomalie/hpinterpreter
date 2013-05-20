@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
+import exceptions.InvalidDataTypeException;
+
 
 public class SchemeList extends SchemeExpression implements Iterable<SchemeExpression>{
 
@@ -57,19 +59,30 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 	public String toString() {
 		String string = "list..";
 		
-//		if (list == null) {
-//			return string;
-//		}
-//		
-//		for (SchemeExpression dt : list) {
-//			string += dt.toString() + " ";
-//		}
+		if (list == null) {
+			return string;
+		}
+		
+		for (SchemeExpression dt : list) {
+			string += dt.toString() + " ";
+		}
 		return string.trim();
 	}
 	@Override
 	public Iterator<SchemeExpression> iterator() {
 		Iterator<SchemeExpression> it = list.iterator();
 		return it;
+	}
+	
+	public SchemeExpression get(int index) {
+		if (list.size() >= index) {
+			return list.get(index);
+		} else {
+			throw new InvalidDataTypeException();
+		}
+	}
+	public int size() {
+		return list.size();
 	}
 	
 }

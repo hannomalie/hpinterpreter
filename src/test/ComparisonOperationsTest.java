@@ -7,6 +7,7 @@ import org.junit.Test;
 import datatypes.Environment;
 import datatypes.SchemeEvaluator;
 import datatypes.SchemeExpression;
+import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import datatypes.SchemeParser;
@@ -14,7 +15,6 @@ import exceptions.InvalidParameterCountException;
 import exceptions.SymbolNotDefinedException;
 
 public class ComparisonOperationsTest {
-	
 
 	SchemeParser parser = new SchemeParser();
 	SchemeEvaluator evaluator = new SchemeEvaluator();
@@ -47,10 +47,52 @@ public class ComparisonOperationsTest {
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test
-	public void simpleEqualsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleIntEqualsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(= 2 2)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
+	}
+	@Test
+	public void simpleFloatEqualsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(= 2.1 2.2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(result, SchemeExpression.FALSE());
+	}
+	@Test
+	public void simpleStringEqualsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(= \"test\" \"test\")");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(result, SchemeExpression.TRUE());
+	}
+	@Test
+	public void simpleUnEqualsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(!= 1 2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(result, SchemeExpression.TRUE());
+	}
+	@Test
+	public void simpleMaxEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(max 1 2 5 2 2 8 1)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("8", result.getValue());
+	}
+	@Test
+	public void simpleMinEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(min 1.1 2.1 5.5 2.5 2.2 8.1 1.2345345)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeFloat);
+		Assert.assertEquals("1.1", result.getValue());
+	}
+	@Test
+	public void simpleIfEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression ex = parser.parseAll("(if (< 10 11) 1 2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("1", result.getValue());
 	}
 }

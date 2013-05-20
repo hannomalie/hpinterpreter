@@ -34,7 +34,7 @@ public class DatatypesTest {
 		Assert.assertTrue(_symbol.getValue().matches(_symbol.getPattern()));
 		Assert.assertTrue("$abc".matches(_symbol.getPattern()));
 		Assert.assertTrue("_abc".matches(_symbol.getPattern()));
-		Assert.assertTrue("-abc".matches(_symbol.getPattern()));
+		Assert.assertTrue("abc".matches(_symbol.getPattern()));
 		Assert.assertFalse("\"asdf\"".matches(_symbol.getPattern()));
 	}
 }

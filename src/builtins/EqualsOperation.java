@@ -51,6 +51,14 @@ public class EqualsOperation extends BuiltInOperation {
 					return SchemeExpression.TRUE();
 				}
 				return SchemeExpression.FALSE();
+			} else if (SchemeString.class.equals(c)) {
+				String first = paramsEvaluated.get(0).getValue();
+				String second = paramsEvaluated.get(1).getValue();
+				
+				if (first.equals(second)) {
+					return SchemeExpression.TRUE();
+				}
+				return SchemeExpression.FALSE();
 			}
 			throw new InvalidDataTypeException();
 		}
