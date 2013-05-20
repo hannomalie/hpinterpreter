@@ -18,7 +18,7 @@ public class SetOperation extends BuiltInOperation {
 		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolNotDefinedException {
 			
 			if (params.size() != 2) {
-				throw new InvalidParameterCountException();
+				throw new InvalidParameterCountException("set!", 2, params.size());
 			}
 			
 			if (params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
@@ -28,10 +28,8 @@ public class SetOperation extends BuiltInOperation {
 
 				return SchemeExpression.NIL();
 				
-			} else if (params.get(0) instanceof SchemeList) {
-				
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("set!", "symbol", "sth. else..");
 		}
 
 }

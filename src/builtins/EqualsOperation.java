@@ -26,7 +26,7 @@ public class EqualsOperation extends BuiltInOperation {
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException();
+				throw new InvalidParameterCountException("equals", 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -56,7 +56,7 @@ public class EqualsOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("equals", "int, float, string", c.getName());
 		}
 
 }

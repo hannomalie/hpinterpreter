@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import exceptions.InvalidDataTypeException;
+import exceptions.InvalidParameterCountException;
 
 
 @SuppressWarnings("serial")
@@ -74,11 +75,11 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		return it;
 	}
 	
-	public SchemeExpression get(int index) {
+	public SchemeExpression get(int index) throws InvalidParameterCountException {
 		if (list.size() >= index) {
 			return list.get(index);
 		} else {
-			throw new InvalidDataTypeException();
+			throw new InvalidParameterCountException("", index, list.size());
 		}
 	}
 	public int size() {

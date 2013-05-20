@@ -25,6 +25,7 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
+import datatypes.SchemeProcedure;
 import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
@@ -135,13 +136,24 @@ public class SchemeEvaluator {
 				
 				return (new SetOperation()).process(rest, env);
 				
-			} else if (token.matches(_symbol)) {
-				return env.lookup(token);
+			} else if (firstTokens.startsWith("lambda")) {
+
+				SchemeExpression lambdaParams = rest.get(0);
+				SchemeExpression lambdaBody = rest.get(1);
+				SchemeProcedure lambda = new SchemeProcedure(lambdaParams, lambdaBody, new Environment(env));
+				return lambda;
+				
+			} else if (firstTokens.matches(_symbol)) {
+				SchemeExpression symbol = env.lookup(firstTokens);
+				if (symbol instanceof SchemeProcedure) {
+					return ((SchemeProcedure) symbol).process(rest, env);
+				}
+				return evaluate(symbol, env);
 			} 
 			
 			
 		} else {
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("Evaluator", "sth. else..", ex.getClass().getName() + " " + ex.getValue());
 		}
 		return ex;
 	}

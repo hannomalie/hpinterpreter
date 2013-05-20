@@ -29,7 +29,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException();
+				throw new InvalidParameterCountException("!=", 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -51,7 +51,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("!=", "int, float", c.getClass().getName());
 		}
 
 }

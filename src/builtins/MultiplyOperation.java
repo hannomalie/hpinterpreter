@@ -39,7 +39,7 @@ public class MultiplyOperation extends BuiltInOperation {
 				}
 				return new SchemeFloat(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("*", "int, float", c.getName());
 		}
 
 }

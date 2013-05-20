@@ -41,6 +41,8 @@ import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
 
 import datatypes.SchemeList;
+import exceptions.InvalidParameterCountException;
+import exceptions.SymbolNotDefinedException;
 
 public class InterpreterGUI {
 	JFrame mainFrame = new JFrame();
@@ -52,6 +54,7 @@ public class InterpreterGUI {
 	JMenuItem fileOpenMenuItem = new JMenuItem("Open");
 	JMenuItem parseMenuItem = new JMenuItem("Parse");
 	JMenuItem runMenuItem = new JMenuItem("Run");
+	JMenuItem clearEnvironmentMenuItem = new JMenuItem("Clear Environment");
 	JMenuItem clearConsoleMenuItem = new JMenuItem("Clear");
 	JTextPane editor = new JTextPane();
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
@@ -132,7 +135,12 @@ public class InterpreterGUI {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				schemeUtility.interpret(editor.getText());
+				try {
+					schemeUtility.interpret(editor.getText());
+				} catch (SymbolNotDefinedException | InvalidParameterCountException e1) {
+					System.err.println(e1.toString());
+					return;
+				}
 				System.out.println("Interpreted successfully...");
 			}
 		});
@@ -143,6 +151,15 @@ public class InterpreterGUI {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				console.setText("");
+			}
+		});
+		
+		codeMenu.add(clearEnvironmentMenuItem);
+		clearEnvironmentMenuItem.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				schemeUtility.resetEnvironment();
 			}
 		});
 		

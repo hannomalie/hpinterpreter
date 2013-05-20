@@ -12,13 +12,19 @@ public class PrintOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException {
 			String output = "";
 			
-			for (SchemeExpression schemeExpression : params) {
-				output += su.evaluator.evaluate(schemeExpression, env).getValue() + " ";
-			}
+//			for (SchemeExpression schemeExpression : params) {
+//				output += su.evaluator.evaluate(schemeExpression, env).getValue() + " ";
+//			}
 			
+			try {
+				output += su.evaluate(params.get(0), env);
+			} catch (SymbolNotDefinedException e) {
+				System.err.println(e);
+				return params;
+			}
 			
 			System.out.println("PrintOperation: " + output.trim());
 

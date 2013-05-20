@@ -18,14 +18,14 @@ public class LengthOperation extends BuiltInOperation {
 
 			
 			if (params.size() != 1) {
-				throw new InvalidParameterCountException();
+				throw new InvalidParameterCountException("length", 1, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("length", "list", params.get(0).getClass().getName());
 		}
 
 }

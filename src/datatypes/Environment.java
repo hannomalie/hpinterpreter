@@ -6,6 +6,7 @@ import java.util.Map;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolAlreadeDefinedException;
 import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolNotDefinedException.LookupType;
 
 public class Environment {
 	
@@ -39,7 +40,7 @@ public class Environment {
 		} else if (parent.contains(key)) {
 			parent.update(key, value);
 		} else {
-			throw new SymbolNotDefinedException();
+			throw new SymbolNotDefinedException(key, LookupType.Update);
 		}
 	}
 	
@@ -53,7 +54,7 @@ public class Environment {
 		}
 		
 		if (null == result) {
-			throw new SymbolNotDefinedException();
+			throw new SymbolNotDefinedException(key, LookupType.Lookup);
 		} else {
 			return result;
 		}

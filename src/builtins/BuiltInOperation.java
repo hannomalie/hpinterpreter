@@ -21,7 +21,7 @@ public abstract class BuiltInOperation {
 		
 		for (SchemeExpression schemeExpression : results) {
 			if (!c.isInstance(schemeExpression)) {
-				throw new InvalidDataTypeException();
+				throw new InvalidDataTypeException("Builtin", SchemeExpression.class.getName(), c.getClass().getName());
 			}
 		}
 		

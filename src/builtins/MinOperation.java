@@ -43,7 +43,7 @@ public class MinOperation extends BuiltInOperation {
 				}
 				return new SchemeFloat(String.valueOf(min));
 			}
-			throw new InvalidDataTypeException();
+			throw new InvalidDataTypeException("min", "int, float", c.getName());
 		}
 
 }

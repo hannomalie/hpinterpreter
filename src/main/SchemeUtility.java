@@ -32,20 +32,16 @@ public class SchemeUtility {
 	}
 	
 
-	public SchemeExpression evaluate(SchemeExpression input) {
+	public SchemeExpression evaluate(SchemeExpression input) throws SymbolNotDefinedException, InvalidParameterCountException {
 		return evaluate(input, globalEnvironment);
 	}
 
-	public SchemeExpression evaluate(SchemeExpression input, Environment env) {
-		try {
-			return evaluator.evaluate(input, globalEnvironment);
-		} catch (SymbolNotDefinedException | InvalidParameterCountException e) {
-			e.printStackTrace();
-		}
-		return input;
+	public SchemeExpression evaluate(SchemeExpression input, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		return evaluator.evaluate(input, env);
+
 	}
 	
-	public SchemeExpression interpret(String input) {
+	public SchemeExpression interpret(String input) throws SymbolNotDefinedException, InvalidParameterCountException {
 		return evaluate(parse(input));
 	}
 	
@@ -53,7 +49,7 @@ public class SchemeUtility {
 		return parser.convert(input);
 	}
 
-	private void resetEnvironment() {
+	public void resetEnvironment() {
 		globalEnvironment = new Environment();
 	}
 }
