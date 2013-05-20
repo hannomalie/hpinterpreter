@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -25,6 +26,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
+import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.LineBorder;
@@ -80,6 +82,7 @@ public class InterpreterGUI {
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
 		fileMenu.add(fileOpenMenuItem);
+		fileOpenMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
 		fileOpenMenuItem.addActionListener(new ActionListener() {
 			
 			@Override
@@ -111,31 +114,30 @@ public class InterpreterGUI {
 		});
 
 		codeMenu.add(parseMenuItem);
+		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
 		parseMenuItem.addActionListener(new ActionListener() {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-
 		    	SchemeList result = new SchemeList();
 		    	result = schemeUtility.parse(editor.getText());
-//				StyleContext sc = StyleContext.getDefaultStyleContext();
-//				javax.swing.text.AttributeSet aset = sc.addAttribute(SimpleAttributeSet.EMPTY, StyleConstants.Foreground, new Color(0,51,0));
-//		    	Document doc = console.getDocument();
-//		    	doc.insertString(doc.getLength(), result.toString() + "\n", aset);
 				JTree newAst = schemeUtility.convert(result);
 				ast.setModel(newAst.getModel());
 				expandAll(ast);
 			}
 		});
 		codeMenu.add(runMenuItem);
+		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
 		runMenuItem.addActionListener(new ActionListener() {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				schemeUtility.interpret(editor.getText());
+				System.out.println("Interpreted successfully...");
 			}
 		});
 		consoleMenu.add(clearConsoleMenuItem);
+		clearConsoleMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.ALT_MASK));
 		clearConsoleMenuItem.addActionListener(new ActionListener() {
 
 			@Override
@@ -144,7 +146,6 @@ public class InterpreterGUI {
 			}
 		});
 		
-//		editorPane.setPreferredSize(new Dimension(400, 400));
 		editorPane.setBorder(new LineBorder(Color.black, 1));
 		editorMainPane.setPreferredSize(new Dimension(400, 400));
 		TextLineNumber tln = new TextLineNumber(editor);
