@@ -33,6 +33,7 @@ import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class SchemeEvaluator {
@@ -44,7 +45,7 @@ public class SchemeEvaluator {
 	public static String _symbol = new SchemeSymbol().getPattern();
 	public static String _string = new SchemeString().getPattern();
 
-	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
 		String token = ex.getValue();
 		
 		if (token.matches(_float)) {
@@ -155,6 +156,22 @@ public class SchemeEvaluator {
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParams, lambdaBody, new Environment(env));
 				return lambda;
 				
+			} else if (firstTokens.startsWith("let")) {
+				debug(firstTokens + " is let");
+				if (rest.size() != 3) {
+					throw new InvalidParameterCountException(ex.getValue(), ex.getLineNumber(), 3, rest.size());
+				} else {
+					SchemeList defines = (SchemeList) rest.get(0);
+					SchemeList values = (SchemeList) rest.get(1);
+					
+					for (int i = 0; i < defines.size(); i++) {
+						//SchemeList pair = (SchemeList) evaluate(((SchemeList) def), env);
+						env.define(defines.get(i).getValue(), evaluate(values.get(i), env));
+					}
+					
+					return evaluate(rest.get(2), env);
+				}
+				
 			} else if (firstTokens.startsWith("quote")) {
 				debug(firstTokens + " is quote");
 				return new SchemeQuote(rest);
@@ -172,11 +189,7 @@ public class SchemeEvaluator {
 			}
 			
 			
-		} 
-//		else {
-//			throw new InvalidDataTypeException("Evaluator", "sth. else..", ex.getClass().getName() + " " + ex.getValue());
-//		}
-//		return ex;
+		}
 	}
 
 	private void debug(String string) {

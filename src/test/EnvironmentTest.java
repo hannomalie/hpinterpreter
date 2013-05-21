@@ -54,14 +54,14 @@ public class EnvironmentTest {
 	}
 
 	@Test
-	public void simpleDefineEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void simpleDefineEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression ex = su.interpret("(define a 10)");
 		SchemeExpression symbolList = su.interpret("(print a)");
 		su.resetEnvironment();
 	}
 	@Test
-	public void simpleSetEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void simpleSetEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(list (define a 10) (set! a 11) (print a))");
 		Environment root = new Environment();
 		SchemeExpression result = evaluator.evaluate(ex, root);
@@ -70,7 +70,7 @@ public class EnvironmentTest {
 		System.out.println(root);
 	}
 	@Test
-	public void lambdaEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void lambdaEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define test (lambda (num1 num2) (+ num1 num2)))");
 		SchemeExpression evaluated = su.evaluate(parsed);
@@ -84,7 +84,7 @@ public class EnvironmentTest {
 		su.resetEnvironment();
 	}
 	@Test
-	public void lambdaShortSyntaxEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void lambdaShortSyntaxEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define (test num1 num2) (+ num1 num2))");
 		SchemeExpression evaluated = su.evaluate(parsed);
@@ -97,4 +97,16 @@ public class EnvironmentTest {
 		Assert.assertEquals("6.3", resultOfAddition2.getValue());
 		su.resetEnvironment();
 	}
+
+	@Test
+	public void letEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = SchemeUtility.getInstance().interpretAndReset("(let (x y z) (1 2 3) (* x y z))");
+		Assert.assertEquals("6", ex.getValue());
+	}
+	@Test
+	public void letEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = SchemeUtility.getInstance().interpretAndReset("(let (x y z) ((+ 1 1) 3 4) (* (+ x x) y z))");
+		Assert.assertEquals("48", ex.getValue());
+	}
+	
 }

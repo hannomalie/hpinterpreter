@@ -4,6 +4,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class PrintOperation extends BuiltInOperation {
@@ -12,7 +13,7 @@ public class PrintOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, ReservedKeyWordException {
 			String output = "";
 			
 //			for (SchemeExpression schemeExpression : params) {

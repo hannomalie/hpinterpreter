@@ -6,6 +6,7 @@ import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class LengthOperation extends BuiltInOperation {
@@ -14,7 +15,7 @@ public class LengthOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 
 			
 			if (params.size() != 1) {

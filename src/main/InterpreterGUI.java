@@ -51,6 +51,7 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 import exceptions.SyntaxErrorException;
 
@@ -148,7 +149,7 @@ public class InterpreterGUI {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					schemeUtility.interpret(editor.getText());
-				} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException e1) {
+				} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 					System.err.println(e1.toString());
 					return;
 				} catch (IndexOutOfBoundsException e2) {

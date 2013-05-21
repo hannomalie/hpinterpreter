@@ -8,13 +8,14 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public abstract class BuiltInOperation {
 	
 	protected SchemeUtility su = SchemeUtility.getInstance();
 	
-	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException;
+	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException;
 	
 	protected Class<? extends SchemeExpression> haveAllCommonDataType(List<SchemeExpression> results) {
 		Class<? extends SchemeExpression> c = results.get(0).getClass();

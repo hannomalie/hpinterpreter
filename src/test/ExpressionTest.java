@@ -10,6 +10,7 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 import exceptions.SyntaxErrorException;
 
@@ -69,7 +70,7 @@ public class ExpressionTest {
 	}
 
 	@Test
-	public void quoteEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void quoteEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote a)");
 		Assert.assertEquals("a", result.getValue());
 	}
@@ -79,17 +80,17 @@ public class ExpressionTest {
 //		Assert.assertEquals("(a)", result.getValue());
 //	}
 	@Test
-	public void quoteWithBrackets() throws SymbolException, InvalidParameterCountException {
+	public void quoteWithBrackets() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote #(a b c))");
 		Assert.assertEquals("#(a b c)", result.getValue());
 	}
 	@Test
-	public void quoteWithBracketsEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void quoteWithBracketsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (+ 1 1)))");
 		Assert.assertEquals("2", result.getValue());
 	}
 	@Test
-	public void manyQuotesEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void manyQuotesEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (quote (quote (+ 1 1)))))");
 		Assert.assertEquals("2", result.getValue());
 	}

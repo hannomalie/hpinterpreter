@@ -9,6 +9,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class SchemeUtility {
@@ -37,20 +38,20 @@ public class SchemeUtility {
 	}
 	
 
-	public SchemeExpression evaluate(SchemeExpression input) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression evaluate(SchemeExpression input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		return evaluate(input, globalEnvironment);
 	}
 
-	public SchemeExpression evaluate(SchemeExpression input, Environment env) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression evaluate(SchemeExpression input, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		return evaluator.evaluate(input, env);
 
 	}
 
-	public SchemeExpression interpret(String input) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression interpret(String input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		return evaluate(parse(input));
 	}
 	
-	public SchemeExpression interpretAndReset(String input) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression interpretAndReset(String input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = interpret(input);
 		resetEnvironment();
 		return result;

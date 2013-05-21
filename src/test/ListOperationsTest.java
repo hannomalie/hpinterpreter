@@ -12,6 +12,7 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class ListOperationsTest {
@@ -20,7 +21,7 @@ public class ListOperationsTest {
 	SchemeEvaluator evaluator = new SchemeEvaluator();
 	
 	@Test
-	public void buildList() throws SymbolException, InvalidParameterCountException {
+	public void buildList() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(list 4 2 2)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeList);
@@ -31,7 +32,7 @@ public class ListOperationsTest {
 	}
 	
 	@Test
-	public void firstEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void firstEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(first (list 4 2 2))");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeList);
@@ -43,7 +44,7 @@ public class ListOperationsTest {
 	}
 
 	@Test
-	public void restEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void restEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(rest (list 4 2 1))");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeList);
@@ -56,7 +57,7 @@ public class ListOperationsTest {
 		Assert.assertEquals("1", ((SchemeList) result).get(1).getValue());
 	}
 	@Test
-	public void lengthEvaluation() throws SymbolException, InvalidParameterCountException {
+	public void lengthEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(length (list 4 2 1))");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeInt);

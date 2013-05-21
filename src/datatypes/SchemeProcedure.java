@@ -9,13 +9,13 @@ import exceptions.SymbolException;
 public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 
 	private SchemeList params = new SchemeList();
-	private SchemeList body = new SchemeList();
+	private SchemeExpression body = new SchemeList();
 	private Environment env = new Environment();
 	private SchemeUtility su = SchemeUtility.getInstance();
 	
 	public SchemeProcedure(SchemeExpression params, SchemeExpression body, Environment env) {
 		this.params = (SchemeList) params;
-		this.body = (SchemeList) body;
+		this.body =  body;
 		this.env = env;
 	}
 	
@@ -24,7 +24,7 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 		return "procedure";
 	}
 
-	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
+	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		
 		if (params.size() != this.params.size()) {
 			throw new InvalidParameterCountException(getPattern(), params.getLineNumber(), this.params.size(), params.size());
