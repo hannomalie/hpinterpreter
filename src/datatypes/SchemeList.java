@@ -58,7 +58,7 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 	
 	@Override
 	public String toString() {
-		String string = "list..";
+		String string = "(";
 		
 		if (list == null) {
 			return string;
@@ -67,7 +67,7 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		for (SchemeExpression dt : list) {
 			string += dt.toString() + " ";
 		}
-		return string.trim();
+		return string.trim() + ")";
 	}
 	@Override
 	public Iterator<SchemeExpression> iterator() {

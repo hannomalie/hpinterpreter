@@ -26,6 +26,7 @@ import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import datatypes.SchemeProcedure;
+import datatypes.SchemeQuote;
 import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
@@ -50,7 +51,13 @@ public class SchemeEvaluator {
 			return new SchemeString(token);
 		} else if (token.matches(_symbol)) {
 			return evaluate(env.lookup(token), env);
-		} else if (ex instanceof SchemeList) {
+		} else if (ex instanceof SchemeQuote) {
+			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
+		} else if (ex instanceof SchemeQuote) {
+			//SchemeExpression quoteResult = evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
+			SchemeExpression quoteResult = evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
+			return quoteResult;
+		} else {
 
 			SchemeList first = ((SchemeList) ex).first();
 			String firstTokens = first.getList().get(0).getValue();
@@ -144,8 +151,7 @@ public class SchemeEvaluator {
 				return lambda;
 				
 			} else if (firstTokens.startsWith("quote")) {
-
-				return rest.get(0);
+				return new SchemeQuote(rest);
 				
 			} else if (firstTokens.matches(_symbol)) {
 				SchemeExpression symbol = env.lookup(firstTokens);
@@ -153,13 +159,17 @@ public class SchemeEvaluator {
 					return ((SchemeProcedure) symbol).process(rest, env);
 				}
 				return evaluate(symbol, env);
-			} 
+			} else {
+				SchemeExpression toEvaluate = evaluate(first.get(0), env);
+				return evaluate(toEvaluate, env);
+			}
 			
 			
-		} else {
-			throw new InvalidDataTypeException("Evaluator", "sth. else..", ex.getClass().getName() + " " + ex.getValue());
-		}
-		return ex;
+		} 
+//		else {
+//			throw new InvalidDataTypeException("Evaluator", "sth. else..", ex.getClass().getName() + " " + ex.getValue());
+//		}
+//		return ex;
 	}
 	
 

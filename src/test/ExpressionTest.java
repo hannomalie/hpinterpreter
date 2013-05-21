@@ -73,10 +73,25 @@ public class ExpressionTest {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote a)");
 		Assert.assertEquals("a", result.getValue());
 	}
+//	@Test
+//	public void quoteSyntacticSugarEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+//		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("'(a)");
+//		Assert.assertEquals("(a)", result.getValue());
+//	}
 	@Test
-	public void quoteSyntacticSugarEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("'(a)");
-		Assert.assertEquals("a", result.getValue());
+	public void quoteWithBrackets() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote #(a b c))");
+		Assert.assertEquals("#(a b c)", result.getValue());
+	}
+	@Test
+	public void quoteWithBracketsEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (+ 1 1)))");
+		Assert.assertEquals("2", result.getValue());
+	}
+	@Test
+	public void manyQuotesEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (quote (quote (+ 1 1)))))");
+		Assert.assertEquals("2", result.getValue());
 	}
 
 }

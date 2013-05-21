@@ -30,7 +30,7 @@ public class SchemeUtility {
 
 	public SchemeList parse(String input) {
 		String cleanedInput = clean(input);
-		return parser.parseAll(cleanedInput);
+		return parser.parseAll(input);
 	}
 	
 

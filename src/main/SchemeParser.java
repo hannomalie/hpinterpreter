@@ -58,7 +58,6 @@ public class SchemeParser {
 	
 	
 	private SchemeList parse(final List<String> tokens, boolean inner, SchemeList currentList) throws SyntaxErrorException {
-
 		
         while (tokens.size() > 0) {
             String current = tokens.get(0);
@@ -134,7 +133,8 @@ public class SchemeParser {
 	}
 	
 	public void checkParanthesis(String input) throws SyntaxErrorException {
-		boolean check = startsAndEndsWithParanthesis(input);
+		//boolean check = startsAndEndsWithParanthesis(input);
+		boolean check = true;
 		if (!check) {
 			throw new SyntaxErrorException("expression is not starting and ending with paranthesis: " + input);
 		}
