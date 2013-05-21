@@ -1,12 +1,16 @@
 package test;
 
 import main.SchemeParser;
+import main.SchemeUtility;
 
 import org.junit.Assert;
 import org.junit.Test;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
+import datatypes.SchemeSymbol;
+import exceptions.InvalidParameterCountException;
+import exceptions.SymbolNotDefinedException;
 import exceptions.SyntaxErrorException;
 
 public class ExpressionTest {
@@ -63,4 +67,16 @@ public class ExpressionTest {
 		Assert.assertEquals("1", ((SchemeList) dt.getList().get(2)).getList().get(1).getValue());
 		Assert.assertEquals("2", ((SchemeList) dt.getList().get(2)).getList().get(2).getValue());
 	}
+
+	@Test
+	public void quoteEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote a)");
+		Assert.assertEquals("a", result.getValue());
+	}
+	@Test
+	public void quoteSyntacticSugarEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("'(a)");
+		Assert.assertEquals("a", result.getValue());
+	}
+
 }

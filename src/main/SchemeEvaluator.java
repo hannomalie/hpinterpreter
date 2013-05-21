@@ -143,6 +143,10 @@ public class SchemeEvaluator {
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParams, lambdaBody, new Environment(env));
 				return lambda;
 				
+			} else if (firstTokens.startsWith("quote")) {
+
+				return rest.get(0);
+				
 			} else if (firstTokens.matches(_symbol)) {
 				SchemeExpression symbol = env.lookup(firstTokens);
 				if (symbol instanceof SchemeProcedure) {

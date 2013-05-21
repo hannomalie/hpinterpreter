@@ -1,5 +1,7 @@
 package main;
 
+import java.util.regex.Pattern;
+
 import javax.swing.JTree;
 
 import datatypes.Environment;
@@ -27,8 +29,8 @@ public class SchemeUtility {
 	}
 
 	public SchemeList parse(String input) {
-		return parser.parseAll(input);
-		
+		String cleanedInput = clean(input);
+		return parser.parseAll(cleanedInput);
 	}
 	
 
@@ -40,9 +42,19 @@ public class SchemeUtility {
 		return evaluator.evaluate(input, env);
 
 	}
-	
+
 	public SchemeExpression interpret(String input) throws SymbolNotDefinedException, InvalidParameterCountException {
 		return evaluate(parse(input));
+	}
+	
+	public SchemeExpression interpretAndReset(String input) throws SymbolNotDefinedException, InvalidParameterCountException {
+		SchemeExpression result = interpret(input);
+		resetEnvironment();
+		return result;
+	}
+	
+	private String clean(String input) {
+		return input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
 	}
 	
 	public JTree convert(SchemeList input) {
