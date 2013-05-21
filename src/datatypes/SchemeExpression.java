@@ -14,9 +14,15 @@ public class SchemeExpression extends DefaultMutableTreeNode {
 	}
 	
 	private String value = "";
+	private Integer lineNumber = 0;
 	
 	public SchemeExpression(String value) {
+		this(value, new Integer(-1));
+	}
+	
+	public SchemeExpression(String value, Integer lineNumber) {
 		this.value = value;
+		this.setLineNumber(lineNumber);
 	}
 	public SchemeExpression() {
 	}	
@@ -46,6 +52,14 @@ public class SchemeExpression extends DefaultMutableTreeNode {
 	}
 	public final static SchemeList NIL() {
 		return NIL;
+	}
+
+	public Integer getLineNumber() {
+		return lineNumber;
+	}
+
+	public void setLineNumber(Integer lineNumber) {
+		this.lineNumber = lineNumber;
 	}
 	
 }

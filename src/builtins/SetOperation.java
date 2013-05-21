@@ -7,7 +7,7 @@ import datatypes.SchemeList;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class SetOperation extends BuiltInOperation {
 		
@@ -15,10 +15,10 @@ public class SetOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolNotDefinedException {
+		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolException {
 			
 			if (params.size() != 2) {
-				throw new InvalidParameterCountException("set!", 2, params.size());
+				throw new InvalidParameterCountException("set!", params.getLineNumber(), 2, params.size());
 			}
 			
 			if (params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
@@ -29,7 +29,7 @@ public class SetOperation extends BuiltInOperation {
 				return SchemeExpression.NIL();
 				
 			}
-			throw new InvalidDataTypeException("set!", "symbol", "sth. else..");
+			throw new InvalidDataTypeException("set!", params.get(0).getLineNumber(), "symbol", "sth. else..");
 		}
 
 }

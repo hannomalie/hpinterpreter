@@ -6,7 +6,7 @@ import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class LengthOperation extends BuiltInOperation {
 		
@@ -14,18 +14,18 @@ public class LengthOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 
 			
 			if (params.size() != 1) {
-				throw new InvalidParameterCountException("length", 1, params.size());
+				throw new InvalidParameterCountException("length", params.getLineNumber(), 1, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));
 			}
-			throw new InvalidDataTypeException("length", "list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("length", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());
 		}
 
 }

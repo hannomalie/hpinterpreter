@@ -4,7 +4,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class PrintOperation extends BuiltInOperation {
 		
@@ -21,7 +21,7 @@ public class PrintOperation extends BuiltInOperation {
 			
 			try {
 				output += su.evaluate(params.get(0), env);
-			} catch (SymbolNotDefinedException e) {
+			} catch (SymbolException e) {
 				System.err.println(e);
 				return params;
 			}

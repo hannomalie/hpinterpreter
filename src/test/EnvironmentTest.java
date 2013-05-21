@@ -11,12 +11,9 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
-import datatypes.SchemeProcedure;
-import datatypes.SchemeSymbol;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
-import exceptions.SymbolAlreadeDefinedException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class EnvironmentTest {
 
@@ -24,7 +21,7 @@ public class EnvironmentTest {
 	SchemeEvaluator evaluator = new SchemeEvaluator();
 
 	@Test
-	public void simpleEnvironment() throws SymbolAlreadeDefinedException, ReservedKeyWordException {
+	public void simpleEnvironment() throws SymbolException, ReservedKeyWordException {
 		Environment env = new Environment();
 		env.define("test", new SchemeExpression());
 		env.define("test2", new SchemeExpression());
@@ -32,39 +29,39 @@ public class EnvironmentTest {
 		Assert.assertTrue(env.contains("test"));
 	}
 	@Test
-	public void nestedEnvironment() throws SymbolAlreadeDefinedException, ReservedKeyWordException, SymbolNotDefinedException {
+	public void nestedEnvironment() throws SymbolException, ReservedKeyWordException, SymbolException {
 		Environment parentEnv = new Environment();
 		Environment testEnv = new Environment(parentEnv);
 		SchemeExpression ex = new SchemeExpression();
 		parentEnv.define("test", ex);
 		Assert.assertTrue(testEnv.contains("test"));
-		Assert.assertNotSame(null, testEnv.lookup("test"));
-		Assert.assertEquals(ex, testEnv.lookup("test"));
+		Assert.assertNotSame(null, testEnv.lookup("test", ex));
+		Assert.assertEquals(ex, testEnv.lookup("test", ex));
 	}
-	@Test(expected=SymbolAlreadeDefinedException.class)
-	public void alreadyDefined() throws SymbolAlreadeDefinedException, ReservedKeyWordException, SymbolNotDefinedException {
+	@Test(expected=SymbolException.class)
+	public void alreadyDefined() throws SymbolException, ReservedKeyWordException, SymbolException {
 		Environment parentEnv = new Environment();
 		SchemeExpression ex = new SchemeExpression();
 		parentEnv.define("test", ex);
 		parentEnv.define("test", ex);
 	}
-	@Test(expected=SymbolNotDefinedException.class)
-	public void notDefined() throws SymbolAlreadeDefinedException, ReservedKeyWordException, SymbolNotDefinedException {
+	@Test(expected=SymbolException.class)
+	public void notDefined() throws SymbolException, ReservedKeyWordException, SymbolException {
 		Environment parentEnv = new Environment();
 		SchemeExpression ex = new SchemeExpression();
 		parentEnv.define("test", ex);
-		parentEnv.lookup("testxxx");
+		parentEnv.lookup("testxxx", ex);
 	}
 
 	@Test
-	public void simpleDefineEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleDefineEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression ex = su.interpret("(define a 10)");
 		SchemeExpression symbolList = su.interpret("(print a)");
 		su.resetEnvironment();
 	}
 	@Test
-	public void simpleSetEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleSetEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(list (define a 10) (set! a 11) (print a))");
 		Environment root = new Environment();
 		SchemeExpression result = evaluator.evaluate(ex, root);
@@ -73,7 +70,7 @@ public class EnvironmentTest {
 		System.out.println(root);
 	}
 	@Test
-	public void lambdaEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void lambdaEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define test (lambda (num1 num2) (+ num1 num2)))");
 		SchemeExpression evaluated = su.evaluate(parsed);
@@ -87,7 +84,7 @@ public class EnvironmentTest {
 		su.resetEnvironment();
 	}
 	@Test
-	public void lambdaShortSyntaxEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void lambdaShortSyntaxEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define (test num1 num2) (+ num1 num2))");
 		SchemeExpression evaluated = su.evaluate(parsed);

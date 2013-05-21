@@ -11,7 +11,7 @@ import datatypes.SchemeList;
 import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class PlusOperation extends BuiltInOperation {
 		
@@ -19,7 +19,7 @@ public class PlusOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 			for (SchemeExpression schemeExpression : params) {
 				paramsEvaluated.add(su.evaluate(schemeExpression, env));
@@ -46,7 +46,7 @@ public class PlusOperation extends BuiltInOperation {
 				}
 				return new SchemeString(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException("+", "int, float", c.getName());
+			throw new InvalidDataTypeException("+", params.get(0).getLineNumber(), "int, float", c.getName());
 		}
 
 }

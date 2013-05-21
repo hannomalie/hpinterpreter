@@ -1,11 +1,9 @@
 package datatypes;
 
 import main.SchemeUtility;
-import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
-import exceptions.SymbolAlreadeDefinedException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 @SuppressWarnings("serial")
 public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
@@ -26,16 +24,16 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 		return "procedure";
 	}
 
-	public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 		
 		if (params.size() != this.params.size()) {
-			throw new InvalidParameterCountException(getPattern(), params.size(), this.params.size());
+			throw new InvalidParameterCountException(getPattern(), params.getLineNumber(), this.params.size(), params.size());
 		} else {
 			for (int i = 0; i < params.size(); i++) {
 				try {
 					this.env.define(this.params.get(i).getValue(), params.get(i));
 				} catch (ReservedKeyWordException
-						| SymbolAlreadeDefinedException e) {
+						| SymbolException e) {
 
 					this.env.update(this.params.get(i).getValue(), params.get(i));
 				}

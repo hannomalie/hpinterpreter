@@ -19,6 +19,8 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JCheckBox;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -47,8 +49,10 @@ import javax.swing.tree.TreePath;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
+import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
+import exceptions.SyntaxErrorException;
 
 public class InterpreterGUI {
 	JFrame mainFrame = new JFrame();
@@ -62,6 +66,7 @@ public class InterpreterGUI {
 	JMenuItem runMenuItem = new JMenuItem("Run");
 	JMenuItem clearEnvironmentMenuItem = new JMenuItem("Clear Environment");
 	JMenuItem clearConsoleMenuItem = new JMenuItem("Clear");
+	JCheckBoxMenuItem debugEnabled = new JCheckBoxMenuItem("Debug");
 	JTextPane editor = new JTextPane();
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
 	JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
@@ -143,13 +148,17 @@ public class InterpreterGUI {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					schemeUtility.interpret(editor.getText());
-				} catch (SymbolNotDefinedException | InvalidParameterCountException e1) {
+				} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException e1) {
 					System.err.println(e1.toString());
+					return;
+				} catch (IndexOutOfBoundsException e2) {
+					System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0)).getMessage());
 					return;
 				}
 				System.out.println("Interpreted successfully...");
 			}
 		});
+		consoleMenu.add(debugEnabled);
 		consoleMenu.add(clearConsoleMenuItem);
 		clearConsoleMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.ALT_MASK));
 		clearConsoleMenuItem.addActionListener(new ActionListener() {
@@ -195,7 +204,6 @@ public class InterpreterGUI {
 							curr++;
 						}
 					} catch (Exception e) {
-//						e.printStackTrace();
 					}
 				}
 			}
@@ -219,7 +227,6 @@ public class InterpreterGUI {
 							curr++;
 						}
 					} catch (Exception e) {
-						e.printStackTrace();
 					}
 				}
 			}
@@ -321,6 +328,10 @@ private void expandAll(JTree target) {
 	for (int i = 0; i < target.getRowCount(); i++) {
 		target.expandRow(i);
 	}
+}
+
+public boolean isDebug() {
+	return debugEnabled.getState();
 }
 
 public static void main(String[] args) {

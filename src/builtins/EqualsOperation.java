@@ -11,7 +11,7 @@ import datatypes.SchemeList;
 import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class EqualsOperation extends BuiltInOperation {
 		
@@ -19,14 +19,14 @@ public class EqualsOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 			for (SchemeExpression schemeExpression : params) {
 				paramsEvaluated.add(su.evaluator.evaluate(schemeExpression, env));
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException("equals", 2, paramsEvaluated.size());
+				throw new InvalidParameterCountException("equals", params.getLineNumber(), 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -56,7 +56,7 @@ public class EqualsOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException("equals", "int, float, string", c.getName());
+			throw new InvalidDataTypeException("equals", params.get(0).getLineNumber(), "int, float, string", c.getName());
 		}
 
 }

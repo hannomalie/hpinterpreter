@@ -10,7 +10,7 @@ import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class MultiplyOperation extends BuiltInOperation {
 		
@@ -18,7 +18,7 @@ public class MultiplyOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 			for (SchemeExpression schemeExpression : params) {
 				paramsEvaluated.add(su.evaluator.evaluate(schemeExpression, env));
@@ -39,7 +39,7 @@ public class MultiplyOperation extends BuiltInOperation {
 				}
 				return new SchemeFloat(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException("*", "int, float", c.getName());
+			throw new InvalidDataTypeException("*", params.get(0).getLineNumber(), "int, float", c.getName());
 		}
 
 }

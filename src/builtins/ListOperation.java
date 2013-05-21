@@ -7,7 +7,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class ListOperation extends BuiltInOperation {
 		
@@ -15,7 +15,7 @@ public class ListOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 			for (SchemeExpression schemeExpression : params) {
 				paramsEvaluated.add(su.evaluator.evaluate(schemeExpression, env));

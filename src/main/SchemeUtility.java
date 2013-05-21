@@ -1,5 +1,6 @@
 package main;
 
+import java.util.Date;
 import java.util.regex.Pattern;
 
 import javax.swing.JTree;
@@ -8,7 +9,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class SchemeUtility {
 
@@ -16,6 +17,8 @@ public class SchemeUtility {
 	public final SchemeParser parser = new SchemeParser();
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();
+	
+	private boolean isDebug = true;
 	
 
 	public static synchronized SchemeUtility getInstance() {
@@ -34,20 +37,20 @@ public class SchemeUtility {
 	}
 	
 
-	public SchemeExpression evaluate(SchemeExpression input) throws SymbolNotDefinedException, InvalidParameterCountException {
+	public SchemeExpression evaluate(SchemeExpression input) throws SymbolException, InvalidParameterCountException {
 		return evaluate(input, globalEnvironment);
 	}
 
-	public SchemeExpression evaluate(SchemeExpression input, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+	public SchemeExpression evaluate(SchemeExpression input, Environment env) throws SymbolException, InvalidParameterCountException {
 		return evaluator.evaluate(input, env);
 
 	}
 
-	public SchemeExpression interpret(String input) throws SymbolNotDefinedException, InvalidParameterCountException {
+	public SchemeExpression interpret(String input) throws SymbolException, InvalidParameterCountException {
 		return evaluate(parse(input));
 	}
 	
-	public SchemeExpression interpretAndReset(String input) throws SymbolNotDefinedException, InvalidParameterCountException {
+	public SchemeExpression interpretAndReset(String input) throws SymbolException, InvalidParameterCountException {
 		SchemeExpression result = interpret(input);
 		resetEnvironment();
 		return result;
@@ -63,5 +66,19 @@ public class SchemeUtility {
 
 	public void resetEnvironment() {
 		globalEnvironment = new Environment();
+	}
+
+	public boolean isDebug() {
+		return isDebug;
+	}
+
+	public void setDebug(boolean isDebug) {
+		this.isDebug = isDebug;
+	}
+
+	public void debug(String string) {
+		if (isDebug) {
+			System.out.println(new Date() + " - " + string);
+		}
 	}
 }

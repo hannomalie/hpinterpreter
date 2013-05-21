@@ -21,8 +21,9 @@ public class SchemeParser {
 
 	public char[] charToNextToken = {' ', ')', '('};
 	public char[] charBrackets = {')', '('};
-	
+
 	private List<String> tokens;
+	private List<Integer> lineNumbers;
 	
 	public SchemeParser() {
 		
@@ -44,10 +45,13 @@ public class SchemeParser {
 		try {
 			checkParanthesis(input);
 		
-		
-			this.tokens = tokenize(input);
+			List<List> twoLists = tokenize(input);
+			//this.tokens = tokenize(input);
+			this.tokens = twoLists.get(0);
+			this.lineNumbers = twoLists.get(1);
 	
-			parse(tokens, false, result);
+			//parse(tokens, false, result);
+			parse(tokens, lineNumbers, false, result);
 
 			return  (SchemeList) result.getList().get(0);
 		} catch (SyntaxErrorException e) {
@@ -57,15 +61,17 @@ public class SchemeParser {
 	}
 	
 	
-	private SchemeList parse(final List<String> tokens, boolean inner, SchemeList currentList) throws SyntaxErrorException {
-		
+	private SchemeList parse(final List<String> tokens, final List<Integer> lineNumbers, boolean inner, SchemeList currentList) throws SyntaxErrorException {
+
+        Integer currentLineNumber = lineNumbers.get(0);
         while (tokens.size() > 0) {
             String current = tokens.get(0);
             tokens.remove(0);
+            lineNumbers.remove(0);
             
             if ("(".equals(current)) {
             	
-                currentList.add(parse(tokens, true, new SchemeList()));
+                currentList.add(parse(tokens, lineNumbers, true, new SchemeList()));
                 
             } else if (")".equals(current)) {
 
@@ -75,27 +81,31 @@ public class SchemeParser {
             		
             	} else {
             		
-                    throw new SyntaxErrorException("Unmatched close parent");
+                    throw new SyntaxErrorException("Unmatched close parent", currentLineNumber);
             	}
             	
             } else {
             	
-            	currentList.add(new SchemeExpression(current));
+            	currentList.add(new SchemeExpression(current, currentLineNumber));
             }
         }
         
         if (inner) {
-            throw new SyntaxErrorException("Unmatched open parent");
+            throw new SyntaxErrorException("Unmatched open parent", currentLineNumber);
         } else {
 
             return currentList;
         }
 	}
 	
-	public List<String> tokenize(String input) {
-		
+	//public List<String> tokenize(String input) {
+	public List<List> tokenize(String input) {
+				
+		List<List> tokenListLineNumberList = new ArrayList<>();
 		String current = "";
+		int currentLine = 0;
 		List<String> tokens = new ArrayList<>();
+		List<Integer> lineNumbers = new ArrayList<>();
 		
 		for (int i = 0; i < input.length(); i++) {
 			char c = input.charAt(i);
@@ -103,8 +113,9 @@ public class SchemeParser {
 			if (c == ' ') {
 				
 				if (current.length() > 0) {
-					
+
 					tokens.add(current);
+					lineNumbers.add(currentLine);
 					current = "";
 					
 				}
@@ -113,9 +124,30 @@ public class SchemeParser {
 				
 				if(current.length() > 0) {
 					tokens.add(current);
+					lineNumbers.add(currentLine);
 					current = "";
 				}
 				tokens.add(String.valueOf(c));
+				lineNumbers.add(currentLine);
+				
+			} else if ('\r' == c) {
+				if (current.length() > 0) {
+
+					tokens.add(current);
+					lineNumbers.add(currentLine);
+					current = "";
+					
+				}
+				currentLine += 1;
+				
+			} else if ('\n' == c) {
+				if (current.length() > 0) {
+
+					tokens.add(current);
+					lineNumbers.add(currentLine);
+					current = "";
+					
+				}
 				
 			} else {
 				
@@ -126,23 +158,28 @@ public class SchemeParser {
 		
 		if (current.length() > 0) {
 			tokens.add(current);
+			lineNumbers.add(currentLine);
 		}
-		    
-		return tokens;
-		
+
+		tokenListLineNumberList.add(tokens);
+		tokenListLineNumberList.add(lineNumbers);
+		//return tokens;
+		return tokenListLineNumberList;
 	}
 	
-	public void checkParanthesis(String input) throws SyntaxErrorException {
-		//boolean check = startsAndEndsWithParanthesis(input);
-		boolean check = true;
+	public boolean checkParanthesis(String input) throws SyntaxErrorException {
+		boolean check = startsAndEndsWithParanthesis(input);
+//		boolean check = true;
 		if (!check) {
-			throw new SyntaxErrorException("expression is not starting and ending with paranthesis: " + input);
+			throw new SyntaxErrorException("expression is not starting and ending with paranthesis: " + input, new Integer(0));
 		}
 		
 		check = paranthesIsBalanced(input);
 		if (!check) {
-			throw new SyntaxErrorException("unequal count of brackets in: " + input);
+			throw new SyntaxErrorException("unequal count of brackets in: " + input, new Integer(0));
 		}
+		
+		return check;
 	}
 	
 	private boolean startsAndEndsWithParanthesis(String input) {
@@ -157,7 +194,7 @@ public class SchemeParser {
 				return (countStart == countEnd);
 			}
 		} catch (PatternSyntaxException e) {
-			throw new SyntaxErrorException(input);
+			throw new SyntaxErrorException(input, new Integer(0));
 		}
 		return true;
 	}

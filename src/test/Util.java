@@ -14,7 +14,7 @@ public class Util {
 	
 	@Test
 	public void tokenize() {
-		List<String> tokens = parser.tokenize("(axc , b)");
+		List<String> tokens = parser.tokenize("(axc , b)").get(0);
 		List<String> splitted = new ArrayList<String>();
 		splitted.add("(");
 		splitted.add("axc");

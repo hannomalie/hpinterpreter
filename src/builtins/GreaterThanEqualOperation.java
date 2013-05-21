@@ -10,7 +10,7 @@ import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class GreaterThanEqualOperation extends BuiltInOperation {
 		
@@ -18,14 +18,14 @@ public class GreaterThanEqualOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 			for (SchemeExpression schemeExpression : params) {
 				paramsEvaluated.add(su.evaluator.evaluate(schemeExpression, env));
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException(">=", 2, paramsEvaluated.size());
+				throw new InvalidParameterCountException(">=", params.getLineNumber(), 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -47,7 +47,7 @@ public class GreaterThanEqualOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException(">=", "int, float", c.getName());
+			throw new InvalidDataTypeException(">=", params.get(0).getLineNumber(), "int, float", c.getName());
 		}
 
 }

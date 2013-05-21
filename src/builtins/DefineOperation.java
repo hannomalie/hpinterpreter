@@ -9,8 +9,7 @@ import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
-import exceptions.SymbolAlreadeDefinedException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class DefineOperation extends BuiltInOperation {
 		
@@ -19,10 +18,10 @@ public class DefineOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException {
+		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			
 			if (params.size() != 2) {
-				throw new InvalidParameterCountException("define", 2, params.size());
+				throw new InvalidParameterCountException("define", params.getLineNumber(), 2, params.size());
 			}
 			
 			if (params.size() == 2 && params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
@@ -32,8 +31,8 @@ public class DefineOperation extends BuiltInOperation {
 					env.define(name.getValue(), su.evaluate(definition, env));
 				} catch (ReservedKeyWordException e) {
 					e.printStackTrace();
-				} catch (SymbolAlreadeDefinedException e) {
-					e.printStackTrace();
+				} catch (SymbolException e) {
+					System.err.println(e);
 				}
 
 				return SchemeExpression.NIL();
@@ -46,12 +45,12 @@ public class DefineOperation extends BuiltInOperation {
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParameters, lambdaBody, new Environment(env));
 				try {
 					env.define(name, lambda);
-				} catch (ReservedKeyWordException | SymbolAlreadeDefinedException e) {
-					e.printStackTrace();
+				} catch (ReservedKeyWordException | SymbolException e) {
+					System.err.println(e);
 				}
 				return SchemeExpression.NIL();
 			}
-			throw new InvalidDataTypeException("define", "symbol, list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("define", params.get(0).getLineNumber(), "symbol, list", params.get(0).getClass().getName());
 		}
 
 }

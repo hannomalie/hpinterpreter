@@ -79,7 +79,7 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		if (list.size() >= index) {
 			return list.get(index);
 		} else {
-			throw new InvalidParameterCountException("", index, list.size());
+			throw new InvalidParameterCountException("", this.getLineNumber(), index, list.size());
 		}
 	}
 	public int size() {

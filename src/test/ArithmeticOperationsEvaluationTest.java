@@ -13,7 +13,7 @@ import datatypes.SchemeInt;
 import datatypes.SchemeString;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public class ArithmeticOperationsEvaluationTest {
 
@@ -21,41 +21,41 @@ public class ArithmeticOperationsEvaluationTest {
 	SchemeEvaluator evaluator = new SchemeEvaluator();
 
 	@Test
-	public void simpleIntPlusEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleIntPlusEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(+ 1 1)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("2", result.getValue());
 	}
 	@Test
-	public void simpleFloatPlusEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleFloatPlusEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(+ 1.2 1.2)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeFloat);
 		Assert.assertEquals("2.4", result.getValue());
 	}
 	@Test
-	public void simpleConcatEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleConcatEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(+ \"test\" \"xxx\")");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeString);
 		Assert.assertEquals("testxxx", result.getValue());
 	}
 	@Test(expected=InvalidDataTypeException.class)
-	public void stringMinusException() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void stringMinusException() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(- \"test\" \"xxx\")");
 		evaluator.evaluate(ex, new Environment());
 	}
 
 	@Test
-	public void simpleMultiplyEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleMultiplyEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(* 2 2 2 2)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("16", result.getValue());
 	}
 	@Test
-	public void simpleDevideEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+	public void simpleDevideEvaluation() throws SymbolException, InvalidParameterCountException {
 		SchemeExpression ex = parser.parseAll("(/ 4 2 2)");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeInt);

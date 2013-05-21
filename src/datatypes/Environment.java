@@ -3,10 +3,9 @@ package datatypes;
 import java.util.HashMap;
 import java.util.Map;
 
+import main.SchemeUtility;
 import exceptions.ReservedKeyWordException;
-import exceptions.SymbolAlreadeDefinedException;
-import exceptions.SymbolNotDefinedException;
-import exceptions.SymbolNotDefinedException.LookupType;
+import exceptions.SymbolException;
 
 public class Environment {
 	
@@ -23,38 +22,40 @@ public class Environment {
 		return false;
 	}
 	
-	public void define(String key, SchemeExpression value) throws ReservedKeyWordException, SymbolAlreadeDefinedException {
+	public void define(String key, SchemeExpression value) throws ReservedKeyWordException, SymbolException {
+
+		debug(key + " is looked up in" + env);
 		boolean isBuiltIn = false;
 		if (isBuiltIn) {
 			throw new ReservedKeyWordException();
 		} else if (contains(key)) {
-			throw new SymbolAlreadeDefinedException();
+			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Define);
 		} else {
 			env.put(key, value);
 		}
 	}
-	
-	public void update(String key, SchemeExpression value) throws SymbolNotDefinedException {
+
+	public void update(String key, SchemeExpression value) throws SymbolException {
 		if (env.containsKey(key)) {
 			env.put(key, value);
 		} else if (parent.contains(key)) {
 			parent.update(key, value);
 		} else {
-			throw new SymbolNotDefinedException(key, LookupType.Update);
+			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Update);
 		}
 	}
 	
-	public SchemeExpression lookup(String key) throws SymbolNotDefinedException {
+	public SchemeExpression lookup(String key, SchemeExpression value) throws SymbolException {
 		SchemeExpression result = null;
 		
 		if (env.containsKey(key)) {
 			result = env.get(key);
 		} else if (parent != null && parent.contains(key)) {
-			result = parent.lookup(key);
+			result = parent.lookup(key, value);
 		}
 		
 		if (null == result) {
-			throw new SymbolNotDefinedException(key, LookupType.Lookup);
+			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Lookup);
 		} else {
 			return result;
 		}
@@ -78,5 +79,10 @@ public class Environment {
 		}
 		
 		return string.trim();
+	}
+	
+
+	private void debug(String string) {
+		SchemeUtility.getInstance().debug(string);
 	}
 }

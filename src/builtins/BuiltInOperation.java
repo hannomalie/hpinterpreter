@@ -8,20 +8,20 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
-import exceptions.SymbolNotDefinedException;
+import exceptions.SymbolException;
 
 public abstract class BuiltInOperation {
 	
 	protected SchemeUtility su = SchemeUtility.getInstance();
 	
-	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolNotDefinedException, InvalidParameterCountException;
+	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException;
 	
 	protected Class<? extends SchemeExpression> haveAllCommonDataType(List<SchemeExpression> results) {
 		Class<? extends SchemeExpression> c = results.get(0).getClass();
 		
 		for (SchemeExpression schemeExpression : results) {
 			if (!c.isInstance(schemeExpression)) {
-				throw new InvalidDataTypeException("Builtin", SchemeExpression.class.getName(), c.getClass().getName());
+				throw new InvalidDataTypeException("Builtin", 0,  SchemeExpression.class.getName(), c.getClass().getName());
 			}
 		}
 		
