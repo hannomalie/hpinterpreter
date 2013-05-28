@@ -86,4 +86,14 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		return list.size();
 	}
 	
+	public SchemeList cons(SchemeExpression ex) {
+		SchemeList result = new SchemeList();
+		result.add(ex);
+		for (SchemeExpression schemeExpression : list) {
+			result.add(schemeExpression);
+		}
+		
+		return result;
+	}
+	
 }

@@ -63,5 +63,26 @@ public class ListOperationsTest {
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("3", result.getValue());
 	}
+	@Test
+	public void consEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(cons 4 (list 2 1))");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(3, ((SchemeList) result).getList().size());
+	}
+	@Test
+	public void consEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(cons 4 (cons 2 (list 1)))");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(3, ((SchemeList) result).getList().size());
+	}
+	@Test
+	public void nilEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(cons 4 (cons 2 (nil)))");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(2, ((SchemeList) result).getList().size());
+	}
 
 }

@@ -2,6 +2,7 @@ package main;
 
 import java.util.Date;
 
+import builtins.ConsOperation;
 import builtins.DefineOperation;
 import builtins.DevideOperation;
 import builtins.EqualsOperation;
@@ -120,6 +121,14 @@ public class SchemeEvaluator {
 			} else if (firstTokens.startsWith("list")) {
 				debug(rest + " is list");
 				return (new ListOperation()).process(rest, env);
+				
+			} else if (firstTokens.startsWith("nil")) {
+				debug("nil found");
+				return new SchemeList();
+				
+			} else if (firstTokens.startsWith("cons")) {
+				debug(rest + " is list");
+				return (new ConsOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("first") || firstTokens.startsWith("head") || firstTokens.startsWith("car")) {
 				debug(rest + " is first");
