@@ -29,6 +29,7 @@ public class PrintOperation extends BuiltInOperation {
 			
 			System.out.println("PrintOperation: " + output.trim());
 
+			debug("print returns " + params);
 			return params;
 		}
 

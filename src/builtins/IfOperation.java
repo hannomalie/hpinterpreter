@@ -24,8 +24,10 @@ public class IfOperation extends BuiltInOperation {
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				if (evaluatedParam.equals(SchemeExpression.TRUE())) {
+					debug("if has a true - evaluates " + params.get(1));
 					return su.evaluator.evaluate(params.get(1), env);
 				} else {
+					debug("if has a false - evaluates " + params.get(2));
 					return su.evaluator.evaluate(params.get(2), env);
 				}
 			}

@@ -63,101 +63,101 @@ public class SchemeEvaluator {
 		} else if (ex instanceof SchemeQuote) {
 			debug(token + " is quote");
 			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
-		} else {
+		} else if (ex instanceof SchemeList) {
 
 			SchemeList first = ((SchemeList) ex).first();
 			String firstTokens = first.getList().get(0).getValue();
 			SchemeList rest = ((SchemeList) ex).rest();
 
 			if (firstTokens.startsWith("+")) {
-				debug(firstTokens + " is plus");
+				debug(rest + " is plus");
 				return (new PlusOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("-")) {
-				debug(firstTokens + " is minus");
+				debug(rest + " is minus");
 				return (new MinusOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("*")) {
-				debug(firstTokens + " is multiply");
+				debug(rest + " is multiply");
 				return (new MultiplyOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("/")) {
-				debug(firstTokens + " is devide");
+				debug(rest + " is devide");
 				return (new DevideOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("<=")) {
-				debug(firstTokens + " is <=");
+				debug(rest + " is <=");
 				return (new LessThanEqualOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith(">=")) {
-				debug(firstTokens + " is >=");
+				debug(rest + " is >=");
 				return (new GreaterThanEqualOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("<")) {
-				debug(firstTokens + " is <");
+				debug(rest + " is <");
 				return (new LessThanOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith(">")) {
-				debug(firstTokens + " is >");
+				debug(rest + " is >");
 				return (new GreaterThanOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("!=")) {
-				debug(firstTokens + " is !=");
+				debug(rest + " is !=");
 				return (new UnEqualsOperation(this)).process(rest, env);
 				
 			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal")) {
-				debug(firstTokens + " is =");
+				debug(rest + " is =");
 				return (new EqualsOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("max")) {
-				debug(firstTokens + " is max");
+				debug(rest + " is max");
 				return (new MaxOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("min")) {
-				debug(firstTokens + " is min");
+				debug(rest + " is min");
 				return (new MinOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("list")) {
-				debug(firstTokens + " is list");
+				debug(rest + " is list");
 				return (new ListOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("first") || firstTokens.startsWith("head") || firstTokens.startsWith("car")) {
-				debug(firstTokens + " is first");
+				debug(rest + " is first");
 				return (new FirstOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("rest") || firstTokens.startsWith("tail") || firstTokens.startsWith("cdr")) {
-				debug(firstTokens + " is rest");
+				debug(rest + " is rest");
 				return (new RestOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("length")) {
-				debug(firstTokens + " is length");
+				debug(rest + " is length");
 				return (new LengthOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("if")) {
-				debug(firstTokens + " is if");
+				debug(rest + " is if");
 				return (new IfOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("define")) {
-				debug(firstTokens + " is define");
+				debug(rest + " is define");
 				return (new DefineOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("print")) {
-				debug(firstTokens + " is print");
+				debug(rest + " is print");
 				return (new PrintOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("set!")) {
-				debug(firstTokens + " is set!");
+				debug(rest + " is set!");
 				return (new SetOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("lambda")) {
-				debug(firstTokens + " is lambda");
+				debug(rest + " is lambda");
 				SchemeExpression lambdaParams = rest.get(0);
 				SchemeExpression lambdaBody = rest.get(1);
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParams, lambdaBody, new Environment(env));
 				return lambda;
 				
 			} else if (firstTokens.startsWith("let")) {
-				debug(firstTokens + " is let");
+				debug(rest + " is let");
 				if (rest.size() != 3) {
 					throw new InvalidParameterCountException(ex.getValue(), ex.getLineNumber(), 3, rest.size());
 				} else {
@@ -178,18 +178,22 @@ public class SchemeEvaluator {
 				
 			} else if (firstTokens.matches(_symbol)) {
 				debug(firstTokens + " is symbol and looked up");
-				SchemeExpression symbol = env.lookup(firstTokens, first);
+				SchemeExpression symbol = evaluate(env.lookup(firstTokens, first), env);
 				if (symbol instanceof SchemeProcedure) {
-					return ((SchemeProcedure) symbol).process(rest, env);
+					return evaluate(((SchemeProcedure) symbol).process(rest, env), env);
 				}
 				return evaluate(symbol, env);
 			} else {
 				SchemeExpression toEvaluate = evaluate(first.get(0), env);
+				debug(toEvaluate + " should be evaluated");
+				if (toEvaluate instanceof SchemeProcedure) {
+					return ((SchemeProcedure) toEvaluate).process(rest, env);
+				}
 				return evaluate(toEvaluate, env);
 			}
 			
-			
 		}
+		return ex;
 	}
 
 	private void debug(String string) {

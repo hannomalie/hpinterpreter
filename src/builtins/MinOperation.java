@@ -34,6 +34,7 @@ public class MinOperation extends BuiltInOperation {
 						min = Integer.parseInt(e.getValue());
 					}
 				}
+				debug("min is " + min);
 				return new SchemeInt(String.valueOf(min));
 			} else if (SchemeFloat.class.equals(c)) {
 				float min = Float.MAX_VALUE;
@@ -42,6 +43,7 @@ public class MinOperation extends BuiltInOperation {
 						min = Float.parseFloat(e.getValue());
 					}
 				}
+				debug("min is " + min);
 				return new SchemeFloat(String.valueOf(min));
 			}
 			throw new InvalidDataTypeException("min", params.get(0).getLineNumber(), "int, float", c.getName());

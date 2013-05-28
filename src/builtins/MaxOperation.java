@@ -34,6 +34,7 @@ public class MaxOperation extends BuiltInOperation {
 						max = Integer.parseInt(e.getValue());
 					}
 				}
+				debug("max is " + max);
 				return new SchemeInt(String.valueOf(max));
 			} else if (SchemeFloat.class.equals(c)) {
 				float max = Float.MIN_NORMAL;
@@ -42,6 +43,7 @@ public class MaxOperation extends BuiltInOperation {
 						max = Float.parseFloat(e.getValue());
 					}
 				}
+				debug("max is " + max);
 				return new SchemeFloat(String.valueOf(max));
 			}
 			throw new InvalidDataTypeException("max", params.get(0).getLineNumber(), "int, float", c.getName());

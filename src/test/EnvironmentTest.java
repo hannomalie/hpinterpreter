@@ -108,5 +108,11 @@ public class EnvironmentTest {
 		SchemeExpression ex = SchemeUtility.getInstance().interpretAndReset("(let (x y z) ((+ 1 1) 3 4) (* (+ x x) y z))");
 		Assert.assertEquals("48", ex.getValue());
 	}
+	@Test
+	public void complexEnvironmentLoops() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeUtility.getInstance().interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print \"fertig\"))))");
+		SchemeUtility.getInstance().interpret("(times 5)");
+		SchemeUtility.getInstance().resetEnvironment();
+	}
 	
 }

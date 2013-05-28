@@ -3,6 +3,7 @@ package test;
 import java.util.ArrayList;
 import java.util.List;
 
+import main.BracketResult;
 import main.SchemeParser;
 
 import org.junit.Assert;
@@ -24,6 +25,21 @@ public class Util {
 		for (int i = 0; i < tokens.size(); i++) {
 			Assert.assertEquals(splitted.get(i), tokens.get(i));
 		}
+	}
+	@Test
+	public void findCorrespondingBracket() {
+		BracketResult position = parser.findCorrespondingBracket("(()())");
+		Assert.assertTrue(position.second == 5);
+	}
+	@Test
+	public void findCorrespondingBracket2() {
+		BracketResult position = parser.findCorrespondingBracket("(()()()())");
+		Assert.assertTrue(position.second == 9);
+	}
+	@Test
+	public void findCorrespondingBracket3() {
+		BracketResult position = parser.findCorrespondingBracket("(()()(()())", 11);
+		Assert.assertTrue(position.second == 5);
 	}
 
 }

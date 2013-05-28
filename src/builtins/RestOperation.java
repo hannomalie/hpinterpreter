@@ -23,6 +23,8 @@ public class RestOperation extends BuiltInOperation {
 			
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
+				debug("rest returns " + ((SchemeList) evaluatedParam).rest());
+				debug("rest returns " + ((SchemeList) evaluatedParam).rest());
 				return ((SchemeList) evaluatedParam).rest();
 			}
 			throw new InvalidDataTypeException("rest", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());

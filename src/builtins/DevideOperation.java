@@ -32,12 +32,14 @@ public class DevideOperation extends BuiltInOperation {
 				for (int i = 1; i < paramsEvaluated.size(); i++) {
 					result /= Integer.parseInt(paramsEvaluated.get(i).getValue());
 				}
+				debug("division successful, result is " + result);
 				return new SchemeInt(String.valueOf(result));
 			} else if (SchemeFloat.class.equals(c)) {
 				float result = Float.parseFloat(paramsEvaluated.get(0).getValue());
 				for (int i = 1; i < paramsEvaluated.size(); i++) {
 					result /= Float.parseFloat(paramsEvaluated.get(i).getValue());
 				}
+				debug("division successful, result is " + result);
 				return new SchemeFloat(String.valueOf(result));
 			}
 			throw new InvalidDataTypeException("devide", params.get(0).getLineNumber(), "int, float", c.getName());

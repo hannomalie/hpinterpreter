@@ -24,7 +24,7 @@ public class Environment {
 	
 	public void define(String key, SchemeExpression value) throws ReservedKeyWordException, SymbolException {
 
-		debug(key + " is looked up in" + env);
+		debug(key + " is defined in" + env);
 		boolean isBuiltIn = false;
 		if (isBuiltIn) {
 			throw new ReservedKeyWordException();
@@ -38,6 +38,7 @@ public class Environment {
 	public void update(String key, SchemeExpression value) throws SymbolException {
 		if (env.containsKey(key)) {
 			env.put(key, value);
+			debug(key + " is updated up in" + env);
 		} else if (parent.contains(key)) {
 			parent.update(key, value);
 		} else {
@@ -50,6 +51,7 @@ public class Environment {
 		
 		if (env.containsKey(key)) {
 			result = env.get(key);
+			debug(key + " is looked up in" + env + " as " + result);
 		} else if (parent != null && parent.contains(key)) {
 			result = parent.lookup(key, value);
 		}

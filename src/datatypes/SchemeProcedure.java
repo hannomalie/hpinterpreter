@@ -31,11 +31,11 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 		} else {
 			for (int i = 0; i < params.size(); i++) {
 				try {
-					this.env.define(this.params.get(i).getValue(), params.get(i));
+					this.env.define(this.params.get(i).getValue(), su.evaluate(params.get(i), env));
 				} catch (ReservedKeyWordException
 						| SymbolException e) {
 
-					this.env.update(this.params.get(i).getValue(), params.get(i));
+					this.env.update(this.params.get(i).getValue(), su.evaluate(params.get(i), env));
 				}
 			}
 		}

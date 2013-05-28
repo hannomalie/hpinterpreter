@@ -29,4 +29,8 @@ public abstract class BuiltInOperation {
 		return c;
 	}
 
+	public void debug(String input) {
+		su.debug(input);
+	}
+	
 }

@@ -36,16 +36,20 @@ public class LessThanOperation extends BuiltInOperation {
 				int second = Integer.parseInt(paramsEvaluated.get(1).getValue());
 				
 				if (first < second) {
+					debug(first + " < " + second);
 					return SchemeExpression.TRUE();
 				}
+				debug(first + " is not < " + second);
 				return SchemeExpression.FALSE();
 			} else if (SchemeFloat.class.equals(c)) {
 				float first = Float.parseFloat(paramsEvaluated.get(0).getValue());
 				float second = Float.parseFloat(paramsEvaluated.get(1).getValue());
 				
 				if (first < second) {
+					debug(first + " < " + second);
 					return SchemeExpression.TRUE();
 				}
+				debug(first + " is not < " + second);
 				return SchemeExpression.FALSE();
 			}
 			throw new InvalidDataTypeException("<", params.get(0).getLineNumber(), "int, float", c.getName());

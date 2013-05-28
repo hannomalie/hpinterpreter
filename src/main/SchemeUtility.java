@@ -82,4 +82,8 @@ public class SchemeUtility {
 			System.out.println(new Date() + " - " + string);
 		}
 	}
+	
+	public BracketResult getCorrespondingBracket(String input, int startPos) {
+		return parser.findCorrespondingBracket(input, startPos);
+	}
 }

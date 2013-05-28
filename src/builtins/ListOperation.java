@@ -28,6 +28,7 @@ public class ListOperation extends BuiltInOperation {
 			for (SchemeExpression schemeExpression : paramsEvaluated) {
 				result.add(schemeExpression);
 			}
+			debug("created list " + result);
 			return result;
 		}
 

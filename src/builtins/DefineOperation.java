@@ -29,6 +29,7 @@ public class DefineOperation extends BuiltInOperation {
 				SchemeExpression definition = params.get(1);
 				try {
 					env.define(name.getValue(), su.evaluate(definition, env));
+					debug("defined " + name.getValue() + " as " + env.lookup(name.getValue(), name));
 				} catch (ReservedKeyWordException e) {
 					e.printStackTrace();
 				} catch (SymbolException e) {
@@ -45,6 +46,7 @@ public class DefineOperation extends BuiltInOperation {
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParameters, lambdaBody, new Environment(env));
 				try {
 					env.define(name, lambda);
+					debug("defined " + name + " as lambda " + env.lookup(name, lambdaBody));
 				} catch (ReservedKeyWordException | SymbolException e) {
 					System.err.println(e);
 				}

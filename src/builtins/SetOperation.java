@@ -25,7 +25,7 @@ public class SetOperation extends BuiltInOperation {
 				SchemeSymbol name = new SchemeSymbol(params.get(0).getValue());
 				SchemeExpression definition = params.get(1);
 				env.update(name.getValue(), definition);
-
+				debug("set! sets " + name.getValue() + " to " + definition);
 				return SchemeExpression.NIL();
 				
 			}

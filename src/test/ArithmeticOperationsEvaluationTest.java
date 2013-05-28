@@ -36,6 +36,13 @@ public class ArithmeticOperationsEvaluationTest {
 		Assert.assertEquals("2.4", result.getValue());
 	}
 	@Test
+	public void simpleFloatMinusEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(- 1.2 1.2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeFloat);
+		Assert.assertEquals("0.0", result.getValue());
+	}
+	@Test
 	public void simpleConcatEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression ex = parser.parseAll("(+ \"test\" \"xxx\")");
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());

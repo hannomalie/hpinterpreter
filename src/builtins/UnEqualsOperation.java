@@ -40,6 +40,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 				int second = Integer.parseInt(paramsEvaluated.get(1).getValue());
 				
 				if (first != second) {
+					debug(first + " unequals " + second);
 					return SchemeExpression.TRUE();
 				}
 				return SchemeExpression.FALSE();
@@ -48,6 +49,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 				float second = Float.parseFloat(paramsEvaluated.get(1).getValue());
 				
 				if (first != second) {
+					debug(first + " unequals " + second);
 					return SchemeExpression.TRUE();
 				}
 				return SchemeExpression.FALSE();

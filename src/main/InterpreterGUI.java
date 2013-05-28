@@ -34,6 +34,8 @@ import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.LineBorder;
+import javax.swing.event.CaretEvent;
+import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.TreeSelectionEvent;
@@ -78,13 +80,14 @@ public class InterpreterGUI {
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	JFileChooser fileChooser = new JFileChooser();
 	List<TextHighlighter> highliters = new ArrayList<>();
+	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, Color.LIGHT_GRAY);
 
 	SchemeUtility schemeUtility = SchemeUtility.getInstance();
 	
 	public InterpreterGUI() {
 
-		highliters.add(new TextHighlighter("(", Color.LIGHT_GRAY));
-		highliters.add(new TextHighlighter(")", Color.LIGHT_GRAY));
+//		highliters.add(new TextHighlighter("(", Color.LIGHT_GRAY));
+//		highliters.add(new TextHighlighter(")", Color.LIGHT_GRAY));
 		
 		mainFrame.setSize(800, 600);
 		mainFrame.setTitle("HPInterpreter for Scheme");
@@ -184,6 +187,42 @@ public class InterpreterGUI {
 		TextLineNumber tln = new TextLineNumber(editor);
 		editorPane.setRowHeaderView( tln );
 		editorMainPane.add(editorPane);
+		editor.addCaretListener(new CaretListener() {
+			
+			@Override
+			public void caretUpdate(CaretEvent arg0) {
+
+				editor.getHighlighter().removeAllHighlights();
+				for (TextHighlighter h : highliters) {
+					try {
+						String content = editor.getDocument().getText(0, editor.getDocument().getLength());
+						int curr = 0;
+						while(curr < content.length()) {
+							String rest = content.substring(curr);
+							
+							if(rest.startsWith(h.pattern)) {
+								int from = curr;
+								int to = curr + h.pattern.length();
+								editor.getHighlighter().addHighlight(from, to, h.highliter);
+							}
+							
+							curr++;
+						}
+					} catch (Exception e) {
+					}
+				}
+				try {
+					String content = editor.getDocument().getText(0, editor.getDocument().getLength());
+					BracketResult res = schemeUtility.getCorrespondingBracket(content, editor.getCaretPosition());
+
+					editor.getHighlighter().addHighlight(res.first, res.first+1, bracketHighlighter.highliter);
+					editor.getHighlighter().addHighlight(res.second, res.second+1, bracketHighlighter.highliter);
+				} catch (Exception e) {
+					// TODO: handle exception
+				}
+				
+			}
+		});
 		editor.getDocument().addDocumentListener(new DocumentListener() {
 			
 			@Override
@@ -236,6 +275,7 @@ public class InterpreterGUI {
 			public void changedUpdate(DocumentEvent arg0) {
 				
 			}
+			
 		});
 		
 

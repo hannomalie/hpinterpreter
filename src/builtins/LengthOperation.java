@@ -24,6 +24,7 @@ public class LengthOperation extends BuiltInOperation {
 			
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
+				debug("length is " + String.valueOf(((SchemeList) evaluatedParam).size()));
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));
 			}
 			throw new InvalidDataTypeException("length", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());

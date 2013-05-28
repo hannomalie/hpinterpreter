@@ -267,4 +267,83 @@ public class SchemeParser {
 			}
 		}
 	}
+
+
+	public BracketResult findCorrespondingBracket(String input){
+		BracketResult res = findCorrespondingBracket(input, 0);
+		if (res.first >= 0 && res.second >= 0) {
+			return res;
+		}
+		return new BracketResult(0, 0);
+	}
+	
+	public BracketResult findCorrespondingBracket(String input, int startPos){
+		
+		int cursor = startPos;
+		if (cursor == input.length()) {
+			cursor--;
+		}
+		
+		char currentToken = input.charAt(cursor);
+		
+		if (currentToken == ')') {
+			return new BracketResult(cursor, helperFindCorrespondingBracket(input, cursor, '(', true));
+			
+		} else if (currentToken == '(') {
+			return new BracketResult(cursor, helperFindCorrespondingBracket(input, cursor, ')', false));
+		} else {
+			if (cursor >= 0) {
+				cursor--;
+				currentToken = input.charAt(cursor);
+				if (currentToken == ')') {
+					return new BracketResult(cursor, helperFindCorrespondingBracket(input, cursor, '(', true));
+					
+				} else if (currentToken == '(') {
+					return new BracketResult(cursor, helperFindCorrespondingBracket(input, cursor, ')', false));
+					
+				}
+			}
+		}
+
+		return null;
+	}
+	
+	private int helperFindCorrespondingBracket(String input, int startPos, char toSearch, boolean backwards) {
+		int openBracketCounter = 0;
+		int closeBracketCounter = 0;
+		int result = -1;
+
+		if (backwards) {
+			int cursor = startPos;
+			while(cursor >= 0) {
+				char current = input.charAt(cursor);
+				if ('(' == current) {
+					openBracketCounter++;
+				} else if (')' == current) {
+					closeBracketCounter++;
+				}
+				if (toSearch == current && closeBracketCounter == openBracketCounter) {
+					return cursor;
+				}
+				cursor--;
+			}
+		} else {
+			int cursor = startPos;
+			while(cursor < input.length()) {
+				char current = input.charAt(cursor);
+				if ('(' == current) {
+					openBracketCounter++;
+				} else if (')' == current) {
+					closeBracketCounter++;
+				}
+				if (toSearch == current && closeBracketCounter == openBracketCounter) {
+					return cursor;
+				}
+				cursor++;
+			}
+		}
+		return -1;
+	}
+	
+
 }

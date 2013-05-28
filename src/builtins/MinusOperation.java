@@ -28,16 +28,22 @@ public class MinusOperation extends BuiltInOperation {
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
 			
 			if (SchemeInt.class.equals(c)) {
-				int result = 0;
+				//int result = 0;
+				int result = Integer.parseInt(paramsEvaluated.get(0).getValue());
+				paramsEvaluated.remove(0);
 				for (SchemeExpression e : paramsEvaluated) {
 					result -= Integer.parseInt(e.getValue());
 				}
+				debug("minus gives " + result);
 				return new SchemeInt(String.valueOf(result));
 			} else if (SchemeFloat.class.equals(c)) {
-				float result = 0;
+//				float result = 0;
+				float result = Float.parseFloat(paramsEvaluated.get(0).getValue());
+				paramsEvaluated.remove(0);
 				for (SchemeExpression e : paramsEvaluated) {
 					result -= Float.parseFloat(e.getValue());
 				}
+				debug("minus gives " + result);
 				return new SchemeFloat(String.valueOf(result));
 			}
 			throw new InvalidDataTypeException("-", params.get(0).getLineNumber(), "int, float", c.getName());

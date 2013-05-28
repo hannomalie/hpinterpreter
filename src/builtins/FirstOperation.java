@@ -22,6 +22,7 @@ public class FirstOperation extends BuiltInOperation {
 			
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
+				debug("first returns " + ((SchemeList) evaluatedParam).first());
 				return ((SchemeList) evaluatedParam).first();
 			}
 			throw new InvalidDataTypeException("first", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());
