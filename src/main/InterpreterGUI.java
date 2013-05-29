@@ -4,14 +4,18 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.InputEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -21,6 +25,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.Action;
 import javax.swing.JCheckBox;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFileChooser;
@@ -48,6 +53,7 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
 import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.Style;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -92,6 +98,9 @@ public class InterpreterGUI {
 
 //		highliters.add(new TextHighlighter("(", Color.LIGHT_GRAY));
 //		highliters.add(new TextHighlighter(")", Color.LIGHT_GRAY));
+		for (String kw: SchemeUtility.keywords) {
+			highliters.add(new TextHighlighter(kw, Color.LIGHT_GRAY));
+		}
 		
 		mainFrame.setSize(800, 600);
 		mainFrame.setTitle("HPInterpreter for Scheme");
@@ -175,7 +184,7 @@ public class InterpreterGUI {
 					System.out.println("Debug enabled...");
 				} else {
 					schemeUtility.setDebug(false);
-					System.out.println("Debug enabled...");
+					System.out.println("Debug disabled...");
 				}
 			}
 		});
@@ -294,8 +303,9 @@ public class InterpreterGUI {
 			}
 			
 		});
+		editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, ActionEvent.CTRL_MASK), "autoCompletion");
+		editor.getActionMap().put("autoCompletion", new AutoComplete(SchemeUtility.keywords, editor));
 		
-
 		consolePane.setPreferredSize(new Dimension(400, 200));
 		consolePane.setBorder(new LineBorder(Color.black, 1));
 		DefaultCaret caret = (DefaultCaret)console.getCaret();

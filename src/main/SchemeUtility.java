@@ -15,6 +15,8 @@ import exceptions.SymbolException;
 public class SchemeUtility {
 
 	private static SchemeUtility uniqInstance;
+	public static final String[] keywords = {"+", "-", "*", "//", "<=", ">=", "<", ">", "!=", "=", "max", "min", "list", "nil", "cons", "first", "head", "car",
+		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote"};
 	public final SchemeParser parser = new SchemeParser();
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();
