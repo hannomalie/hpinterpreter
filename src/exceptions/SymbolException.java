@@ -43,7 +43,7 @@ public class SymbolException extends Throwable {
 		} else if (lookupType == LookupType.Define) {
 			text = "defined, because it is already";
 		}
-		return "LINE " +lineNumber+1 + ": " + "Symbol " + symbolName + " can't be " + text;
+		return "LINE " +(lineNumber+1) + ": " + "Symbol " + symbolName + " can't be " + text;
 	}
 
 	@Override
@@ -54,6 +54,6 @@ public class SymbolException extends Throwable {
 		} else if (lookupType == LookupType.Define) {
 			text = "defined, because it is already";
 		}
-		return "LINE " +lineNumber+1 + ": " + "Symbol " + symbolName + " can't be " + text;
+		return "LINE " +(lineNumber+1) + ": " + "Symbol " + symbolName + " can't be " + text;
 	}
 }

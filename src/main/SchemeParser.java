@@ -183,7 +183,9 @@ public class SchemeParser {
 	}
 	
 	private boolean startsAndEndsWithParanthesis(String input) {
-		return (input.startsWith(EXPRESSIONSTART) && input.endsWith(EXPRESSIONEND));
+		String tempInput = input.replaceAll("[\\r]", "");
+		tempInput = tempInput.replaceAll("[\\n]", "");
+		return (tempInput.startsWith(EXPRESSIONSTART) && tempInput.endsWith(EXPRESSIONEND));
 	}
 	
 	private boolean paranthesIsBalanced (String input) throws SyntaxErrorException {
