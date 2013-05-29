@@ -19,7 +19,7 @@ public class SchemeUtility {
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();
 	
-	private boolean isDebug = true;
+	private boolean isDebug = false;
 	
 
 	public static synchronized SchemeUtility getInstance() {
