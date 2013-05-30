@@ -87,4 +87,12 @@ public class Environment {
 	private void debug(String string) {
 		SchemeUtility.getInstance().debug(string);
 	}
+
+	public Map<String, SchemeExpression> getEnv() {
+		return env;
+	}
+
+	public void setEnv(Map<String, SchemeExpression> env) {
+		this.env = env;
+	}
 }

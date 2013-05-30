@@ -25,10 +25,13 @@ public class AutoComplete extends AbstractAction {
 		int lastLimitTokenPosition = findLastOccurence(editor.getText(), tokens);
 		String currentToken = "_";
 		try {
-			if(lastLimitTokenPosition < 0) {
+			if(lastLimitTokenPosition <= 0) {
 				lastLimitTokenPosition = 0;
 			}
-			currentToken = editor.getText().substring(lastLimitTokenPosition, editor.getCaretPosition());
+			currentToken = editor.getText().substring(lastLimitTokenPosition, editor.getCaretPosition()).trim();
+			if (currentToken.startsWith("(") || currentToken.startsWith(")")) {
+				currentToken = currentToken.substring(1);
+			}
 		} catch (Exception e2) {
 			//return;
 		}

@@ -23,7 +23,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Vector;
 
 import javax.swing.Action;
 import javax.swing.JCheckBox;
@@ -35,6 +39,9 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
@@ -49,6 +56,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
@@ -87,6 +95,8 @@ public class InterpreterGUI {
 	JTextPane console = new JTextPane();
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
+	JTabbedPane tapPane = new JTabbedPane();
+	JTable globalEnvironmentTable = new JTable();
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	JFileChooser fileChooser = new JFileChooser();
 	List<TextHighlighter> highliters = new ArrayList<>();
@@ -96,8 +106,9 @@ public class InterpreterGUI {
 	
 	public InterpreterGUI() {
 
-//		highliters.add(new TextHighlighter("(", Color.LIGHT_GRAY));
-//		highliters.add(new TextHighlighter(")", Color.LIGHT_GRAY));
+		tapPane.addTab("AST", astPane);
+		tapPane.addTab("Global Env.", globalEnvironmentTable);
+
 		for (String kw: SchemeUtility.keywords) {
 			highliters.add(new TextHighlighter(kw, Color.LIGHT_GRAY));
 		}
@@ -165,6 +176,9 @@ public class InterpreterGUI {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					schemeUtility.interpret(editor.getText());
+					
+					recreateGlobalEnvironmentTab();
+					tapPane.setSelectedIndex(1);
 				} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 					System.err.println(e1.toString());
 					return;
@@ -205,6 +219,8 @@ public class InterpreterGUI {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				schemeUtility.resetEnvironment();
+				recreateGlobalEnvironmentTab();
+				tapPane.setSelectedIndex(1);
 			}
 		});
 		
@@ -316,12 +332,35 @@ public class InterpreterGUI {
 		astPane.setBorder(new LineBorder(Color.black, 1));
 		
 		mainPanel.add(consolePane, BorderLayout.PAGE_END);
-		mainPanel.add(editorMainPane, BorderLayout.CENTER);
-		mainPanel.add(astPane, BorderLayout.LINE_END);
+		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
+		splitPane.add(editorMainPane);
+		splitPane.add(tapPane);
+		mainPanel.add(splitPane);
+		//mainPanel.add(editorMainPane, BorderLayout.CENTER);
+		//mainPanel.add(astPane, BorderLayout.LINE_END);
+		//mainPanel.add(tapPane, BorderLayout.LINE_END);
 		redirectSystemStreams();
 		mainFrame.setVisible(true);
 		
 
+	}
+	
+	private void recreateGlobalEnvironmentTab() {
+		String[] columnNames = {"Key", "Value"};
+		Map<String, SchemeExpression> env = schemeUtility.globalEnvironment.getEnv();
+		List<String> keys = new ArrayList<String>(env.keySet());
+		List<SchemeExpression> expressions = new ArrayList<SchemeExpression>(env.values());
+		String[][] values = new String[keys.size()][2];
+		
+		for (int i = 0; i < keys.size(); i++) {
+			values[i][0] = keys.get(i);
+			values[i][1] = expressions.get(i).toString();
+		}
+		
+		globalEnvironmentTable = new JTable(values, columnNames);
+		globalEnvironmentTable.setEnabled(false);
+		tapPane.remove(1);
+		tapPane.addTab("Global Env.", new JScrollPane(globalEnvironmentTable));
 	}
 	
 	private void redirectSystemStreams() {
