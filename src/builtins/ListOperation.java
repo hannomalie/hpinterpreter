@@ -22,7 +22,7 @@ public class ListOperation extends BuiltInOperation {
 				paramsEvaluated.add(su.evaluator.evaluate(schemeExpression, env));
 			}
 			
-			haveAllCommonDataType(paramsEvaluated);
+			//haveAllCommonDataType(paramsEvaluated);
 			
 			SchemeList result = new SchemeList();
 			for (SchemeExpression schemeExpression : paramsEvaluated) {

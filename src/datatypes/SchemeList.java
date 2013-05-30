@@ -56,6 +56,11 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		return "list";
 	};
 	
+//	@Override
+//	public String getValue() {
+//		return "list";
+//	}
+	
 	@Override
 	public String toString() {
 		String string = "(";

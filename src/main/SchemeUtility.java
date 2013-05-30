@@ -16,7 +16,7 @@ public class SchemeUtility {
 
 	private static SchemeUtility uniqInstance;
 	public static final String[] keywords = {"+", "-", "*", "//", "<=", ">=", "<", ">", "!=", "=", "max", "min", "list", "nil", "cons", "first", "head", "car",
-		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote"};
+		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote", "begin"};
 	public final SchemeParser parser = new SchemeParser();
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();
@@ -36,7 +36,7 @@ public class SchemeUtility {
 
 	public SchemeList parse(String input) {
 		String cleanedInput = clean(input);
-		return parser.parseAll(input);
+		return parser.parseAll(cleanedInput);
 	}
 	
 
@@ -60,6 +60,7 @@ public class SchemeUtility {
 	}
 	
 	private String clean(String input) {
+//		input = input.replaceAll("nil", "(list)");
 		return input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
 	}
 	
@@ -69,6 +70,12 @@ public class SchemeUtility {
 
 	public void resetEnvironment() {
 		globalEnvironment = new Environment();
+		try {
+			globalEnvironment.define("nil", new SchemeList());
+		} catch (ReservedKeyWordException | SymbolException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	public boolean isDebug() {

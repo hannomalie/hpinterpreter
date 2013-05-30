@@ -4,6 +4,7 @@ import junit.framework.Assert;
 
 import main.SchemeEvaluator;
 import main.SchemeParser;
+import main.SchemeUtility;
 
 import org.junit.Test;
 
@@ -83,6 +84,11 @@ public class ListOperationsTest {
 		SchemeExpression result = evaluator.evaluate(ex, new Environment());
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(2, ((SchemeList) result).getList().size());
+	}
+	@Test
+	public void nilEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(nil)");
+		Assert.assertEquals(0, ((SchemeList) result).getList().size());
 	}
 
 }

@@ -105,6 +105,7 @@ public class InterpreterGUI {
 	SchemeUtility schemeUtility = SchemeUtility.getInstance();
 	
 	public InterpreterGUI() {
+		schemeUtility.resetEnvironment();
 
 		tapPane.addTab("AST", astPane);
 		tapPane.addTab("Global Env.", globalEnvironmentTable);

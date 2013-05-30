@@ -2,6 +2,7 @@ package main;
 
 import java.util.Date;
 
+import builtins.BeginOperation;
 import builtins.ConsOperation;
 import builtins.DefineOperation;
 import builtins.DevideOperation;
@@ -49,25 +50,15 @@ public class SchemeEvaluator {
 	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
 		String token = ex.getValue();
 		
-		if (token.matches(_float)) {
-			debug(token + " matches float");
-			return new SchemeFloat(token);
-		} else if (token.matches(_int)) {
-			debug(token + " matches int");
-			return new SchemeInt(token);
-		} else if (token.matches(_string)) {
-			debug(token + " matches string");
-			return new SchemeString(token);
-		} else if (token.matches(_symbol)) {
-			debug(token + " matches symbol and looked up");
-			return evaluate(env.lookup(token, ex), env);
-		} else if (ex instanceof SchemeQuote) {
-			debug(token + " is quote");
-			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
-		} else if (ex instanceof SchemeList) {
+		if (ex instanceof SchemeList) {
 
 			SchemeList first = ((SchemeList) ex).first();
-			String firstTokens = first.getList().get(0).getValue();
+			String firstTokens = "";
+			try {
+				firstTokens = first.getList().get(0).getValue();
+			} catch (Exception e) {
+				// TODO: handle exception
+			}
 			SchemeList rest = ((SchemeList) ex).rest();
 
 			if (firstTokens.startsWith("+")) {
@@ -121,6 +112,10 @@ public class SchemeEvaluator {
 			} else if (firstTokens.startsWith("list")) {
 				debug(rest + " is list");
 				return (new ListOperation()).process(rest, env);
+				
+			} else if (firstTokens.startsWith("begin")) {
+				debug(rest + " is begin");
+				return (new BeginOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("nil")) {
 				debug("nil found");
@@ -194,6 +189,7 @@ public class SchemeEvaluator {
 				return evaluate(symbol, env);
 			} else {
 				SchemeExpression toEvaluate = evaluate(first.get(0), env);
+				
 				debug(toEvaluate + " should be evaluated");
 				if (toEvaluate instanceof SchemeProcedure) {
 					return ((SchemeProcedure) toEvaluate).process(rest, env);
@@ -201,6 +197,21 @@ public class SchemeEvaluator {
 				return evaluate(toEvaluate, env);
 			}
 			
+		} else if (token.matches(_float)) {
+			debug(token + " matches float");
+			return new SchemeFloat(token);
+		} else if (token.matches(_int)) {
+			debug(token + " matches int");
+			return new SchemeInt(token);
+		} else if (token.matches(_string)) {
+			debug(token + " matches string");
+			return new SchemeString(token);
+		} else if (token.matches(_symbol)) {
+			debug(token + " matches symbol and looked up");
+			return evaluate(env.lookup(token, ex), env);
+		} else if (ex instanceof SchemeQuote) {
+			debug(token + " is quote");
+			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
 		}
 		return ex;
 	}

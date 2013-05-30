@@ -7,6 +7,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import datatypes.SchemeExpression;
+import datatypes.SchemeInt;
 import datatypes.SchemeList;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidParameterCountException;
@@ -17,6 +18,7 @@ import exceptions.SyntaxErrorException;
 public class ExpressionTest {
 
 	SchemeParser parser = new SchemeParser();
+	SchemeUtility su = SchemeUtility.getInstance();
 
 	@Test
 	public void simpleParsing() throws SyntaxErrorException {
@@ -28,18 +30,10 @@ public class ExpressionTest {
 		System.out.println(result);
 	}
 	@Test
-	public void multipleExpressionsParsing() throws SyntaxErrorException {
-		SchemeList result = parser.parseAll("(begin (+ 1 1) (+ 2 2))");
-		
-		Assert.assertTrue(result instanceof SchemeList);
-		Assert.assertEquals("", result.getValue());
-		SchemeList beginList = result.first();
-		Assert.assertTrue(beginList instanceof SchemeList);
-		Assert.assertEquals("begin", beginList.getList().get(0).getValue());
-		SchemeList firstPlusList = (SchemeList) result.getList().get(1);
-		Assert.assertTrue(firstPlusList instanceof SchemeList);
-		Assert.assertEquals("+", firstPlusList.getList().get(0).getValue());
-		
+	public void multipleExpressionsParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = su.interpret("(begin (+ 1 1) (+ 2 2))");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("4", result.getValue());
 	}
 	@Test
 	public void defineLambdaExpressionsParsing() throws SyntaxErrorException {
@@ -56,17 +50,10 @@ public class ExpressionTest {
 		
 	}
 	@Test
-	public void complexParsing() throws SyntaxErrorException {
-		SchemeList dt = parser.parseAll("(+ 1 (+ 1 2))");
-		Assert.assertTrue(dt instanceof SchemeList);
-		Assert.assertEquals("", dt.getValue());
-		Assert.assertTrue(dt.getList().get(0) instanceof SchemeExpression);
-		Assert.assertEquals("+", dt.getList().get(0).getValue());
-		Assert.assertEquals("1", dt.getList().get(1).getValue());
-		Assert.assertTrue(dt.getList().get(2) instanceof SchemeList);
-		Assert.assertEquals("+", ((SchemeList) dt.getList().get(2)).getList().get(0).getValue());
-		Assert.assertEquals("1", ((SchemeList) dt.getList().get(2)).getList().get(1).getValue());
-		Assert.assertEquals("2", ((SchemeList) dt.getList().get(2)).getList().get(2).getValue());
+	public void complexParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = su.interpret("(+ 1 (+ 1 2))");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("4", result.getValue());
 	}
 
 	@Test
@@ -75,7 +62,7 @@ public class ExpressionTest {
 		Assert.assertEquals("a", result.getValue());
 	}
 //	@Test
-//	public void quoteSyntacticSugarEvaluation() throws SymbolNotDefinedException, InvalidParameterCountException {
+//	public void quoteSyntacticSugarEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 //		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("'(a)");
 //		Assert.assertEquals("(a)", result.getValue());
 //	}
@@ -93,6 +80,12 @@ public class ExpressionTest {
 	public void manyQuotesEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (quote (quote (+ 1 1)))))");
 		Assert.assertEquals("2", result.getValue());
+	}
+	
+	@Test
+	public void beginEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(begin (define a 10) (define b 20) (set! b 5) (+ a b))");
+		Assert.assertEquals("15", result.getValue());
 	}
 
 }
