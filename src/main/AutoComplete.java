@@ -36,11 +36,7 @@ public class AutoComplete extends AbstractAction {
 			//return;
 		}
 		List<String> possibles = new ArrayList<>();
-		for (String key: keys) {
-			if (key.startsWith(currentToken)) {
-				possibles.add(key);
-			}
-		}
+		addPossibles(possibles,currentToken);
 		
 		if (possibles.size() == 1) {
 			editor.setText(replaceLast(editor.getText(), currentToken, possibles.get(0)));
@@ -92,4 +88,17 @@ public class AutoComplete extends AbstractAction {
         return copy;
     }
 
+	private void addPossibles(List<String> possibles, String currentToken) {
+		for (String key: keys) {
+			if (key.startsWith(currentToken)) {
+				possibles.add(key);
+			}
+		}
+		
+		for(String key: SchemeUtility.getInstance().globalEnvironment.getEnv().keySet()) {
+			if (key.startsWith(currentToken)) {
+				possibles.add(key);
+			}
+		}
+	}
 }

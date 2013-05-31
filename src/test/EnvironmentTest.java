@@ -115,4 +115,14 @@ public class EnvironmentTest {
 		SchemeUtility.getInstance().resetEnvironment();
 	}
 	
+
+	@Test
+	public void setEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeUtility.getInstance().interpret("(define a 10)");
+		SchemeUtility.getInstance().interpret("(set! a 20)");
+		SchemeExpression a = SchemeUtility.getInstance().interpret("(a)");
+		Assert.assertEquals("20", a.getValue());
+		SchemeUtility.getInstance().resetEnvironment();
+	}
+	
 }

@@ -7,6 +7,7 @@ import datatypes.SchemeList;
 import datatypes.SchemeSymbol;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
+import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
 
 public class SetOperation extends BuiltInOperation {
@@ -15,7 +16,7 @@ public class SetOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolException {
+		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolException, ReservedKeyWordException {
 			
 			if (params.size() != 2) {
 				throw new InvalidParameterCountException("set!", params.getLineNumber(), 2, params.size());
@@ -23,7 +24,7 @@ public class SetOperation extends BuiltInOperation {
 			
 			if (params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
 				SchemeSymbol name = new SchemeSymbol(params.get(0).getValue());
-				SchemeExpression definition = params.get(1);
+				SchemeExpression definition = su.evaluate(params.get(1), env);
 				env.update(name.getValue(), definition);
 				debug("set! sets " + name.getValue() + " to " + definition);
 				return SchemeExpression.NIL();

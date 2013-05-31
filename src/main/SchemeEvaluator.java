@@ -119,7 +119,7 @@ public class SchemeEvaluator {
 				
 			} else if (firstTokens.startsWith("nil")) {
 				debug("nil found");
-				return new SchemeList();
+				return SchemeList.NIL();
 				
 			} else if (firstTokens.startsWith("cons")) {
 				debug(rest + " is list");

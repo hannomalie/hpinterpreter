@@ -27,6 +27,11 @@ public class SchemeUtility {
 	public static synchronized SchemeUtility getInstance() {
     if (uniqInstance == null) {
       uniqInstance = new SchemeUtility();
+		try {
+			uniqInstance.globalEnvironment.define("nil", new SchemeList());
+		} catch (ReservedKeyWordException | SymbolException e) {
+			e.printStackTrace();
+		}
     }
     return uniqInstance;
 	}
@@ -73,7 +78,6 @@ public class SchemeUtility {
 		try {
 			globalEnvironment.define("nil", new SchemeList());
 		} catch (ReservedKeyWordException | SymbolException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}

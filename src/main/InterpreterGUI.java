@@ -15,6 +15,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
@@ -60,6 +61,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
+import javax.swing.text.Highlighter;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.Style;
 import javax.swing.text.StyleConstants;
@@ -78,43 +80,261 @@ import exceptions.SyntaxErrorException;
 public class InterpreterGUI {
 	JFrame mainFrame = new JFrame();
 	JPanel mainPanel = new JPanel();
+	JSplitPane horizontalPanel = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
+	JSplitPane verticalPanel = new JSplitPane(JSplitPane.VERTICAL_SPLIT, true);
 	JMenuBar menuBar = new JMenuBar();
 	JMenu fileMenu = new JMenu("File");
 	JMenu codeMenu = new JMenu("Code");
 	JMenu consoleMenu = new JMenu("Console");
 	JMenuItem fileOpenMenuItem = new JMenuItem("Open");
+	ActionListener fileOpenMenuActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+			fileChooser.showOpenDialog(mainFrame);
+			
+
+				File file = fileChooser.getSelectedFile();
+
+				BufferedReader br;
+				try {
+					br = new BufferedReader(new FileReader(file.getPath()));
+					StringBuilder sb = new StringBuilder();
+					String line = br.readLine();
+					while (line != null) {
+					    sb.append(line);
+					    sb.append("\n");
+			            line = br.readLine();
+					}
+					String script = sb.toString();
+					editor.setText(script);
+					br.close();
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+//					e.printStackTrace();
+				}
+				
+		}
+	};
 	JMenuItem parseMenuItem = new JMenuItem("Parse");
+	ActionListener parseMenuItemActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+	    	SchemeList result = new SchemeList();
+	    	result = schemeUtility.parse(getEditorText());
+			JTree newAst = schemeUtility.convert(result);
+			ast.setModel(newAst.getModel());
+			expandAll(ast);
+		}
+	};
 	JMenuItem runMenuItem = new JMenuItem("Run");
+	ActionListener runMenuActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			try {
+				schemeUtility.interpret(getEditorText());
+				
+				recreateGlobalEnvironmentTab();
+				tabPane.setSelectedIndex(1);
+			} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
+				System.err.println(e1.toString());
+				return;
+			} catch (IndexOutOfBoundsException e2) {
+				System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0)).getMessage());
+				return;
+			}
+			System.out.println("Interpreted successfully...");
+		}
+	};
 	JMenuItem clearEnvironmentMenuItem = new JMenuItem("Clear Environment");
+	ActionListener clearEnvironmentActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+			schemeUtility.resetEnvironment();
+			recreateGlobalEnvironmentTab();
+			tabPane.setSelectedIndex(1);
+		}
+	};
 	JMenuItem clearConsoleMenuItem = new JMenuItem("Clear");
+	ActionListener clearConsoleActionListener = new ActionListener() {
+
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			console.setText("");
+		}
+	};
 	JCheckBoxMenuItem debugEnabled = new JCheckBoxMenuItem("Debug");
+	ItemListener debugItemListener = new ItemListener() {
+		
+		@Override
+		public void itemStateChanged(ItemEvent e) {
+			if(e.getStateChange() == ItemEvent.SELECTED) {
+				schemeUtility.setDebug(true);
+				System.out.println("Debug enabled...");
+			} else {
+				schemeUtility.setDebug(false);
+				System.out.println("Debug disabled...");
+			}
+		}
+	};
 	JTextPane editor = new JTextPane();
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
-	JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+	CaretListener editorCaretListener = new CaretListener() {
+		
+		@Override
+		public void caretUpdate(CaretEvent arg0) {
+			
+			Highlighter highLiter = editor.getHighlighter();
+
+			highLiter.removeAllHighlights();
+			for (TextHighlighter h : highliters) {
+				try {
+					String content = getDocument().getText(0, getDocument().getLength());
+					int curr = 0;
+					while(curr < content.length()) {
+						String rest = content.substring(curr);
+						
+						if(rest.startsWith(h.pattern)) {
+							int from = curr;
+							int to = curr + h.pattern.length();
+							highLiter.addHighlight(from, to, h.highliter);
+						}
+						
+						curr++;
+					}
+				} catch (Exception e) {
+				}
+			}
+			
+			List<TextHighlighter> defineHighlighters = new ArrayList<>();
+			for (String key: schemeUtility.globalEnvironment.getEnv().keySet()) {
+				defineHighlighters.add(new TextHighlighter(key, new Color(176,226,255)));
+			}
+			for (TextHighlighter h : defineHighlighters) {
+				try {
+					String content = getDocument().getText(0, getDocument().getLength());
+					int curr = 0;
+					while(curr < content.length()) {
+						String rest = content.substring(curr);
+						
+						if(rest.startsWith(h.pattern)) {
+							int from = curr;
+							int to = curr + h.pattern.length();
+							highLiter.addHighlight(from, to, h.highliter);
+						}
+						
+						curr++;
+					}
+				} catch (Exception e) {
+				}
+			}
+			
+			try {
+				String content = getDocument().getText(0, getDocument().getLength());
+				BracketResult res = schemeUtility.getCorrespondingBracket(content, editor.getCaretPosition());
+
+				highLiter.addHighlight(res.first, res.first+1, bracketHighlighter.highliter);
+				highLiter.addHighlight(res.second, res.second+1, bracketHighlighter.highliter);
+			} catch (Exception e) {
+				// TODO: handle exception
+			}
+			
+		}
+	};
+	DocumentListener editorDocumentListener = new DocumentListener() {
+		
+		@Override
+		public void removeUpdate(DocumentEvent arg0) {
+			editor.getHighlighter().removeAllHighlights();
+			for (TextHighlighter h : highliters) {
+				try {
+					String content = getDocument().getText(0, getDocument().getLength());
+					int curr = 0;
+					while(curr < content.length()) {
+						String rest = content.substring(curr);
+						
+						if(rest.startsWith(h.pattern)) {
+							int from = curr;
+							int to = curr + h.pattern.length();
+							editor.getHighlighter().addHighlight(from, to, h.highliter);
+						}
+						
+						curr++;
+					}
+				} catch (Exception e) {
+				}
+			}
+		}
+		
+		@Override
+		public void insertUpdate(DocumentEvent arg0) {
+			editor.getHighlighter().removeAllHighlights();
+			for (TextHighlighter h : highliters) {
+				try {
+					String content = getDocument().getText(0, getDocument().getLength());
+					int curr = 0;
+					while(curr < content.length()) {
+						String rest = content.substring(curr);
+						
+						if(rest.startsWith(h.pattern)) {
+							int from = curr;
+							int to = curr + h.pattern.length();
+							editor.getHighlighter().addHighlight(from, to, h.highliter);
+						}
+						
+						curr++;
+					}
+				} catch (Exception e) {
+				}
+			}
+		}
+		
+		@Override
+		public void changedUpdate(DocumentEvent arg0) {
+			
+		}
+		
+	};
 	JScrollPane editorPane = new JScrollPane(editor, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 	JTextPane console = new JTextPane();
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
-	JTabbedPane tapPane = new JTabbedPane();
+	JTabbedPane tabPane = new JTabbedPane();
 	JTable globalEnvironmentTable = new JTable();
+	JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	JFileChooser fileChooser = new JFileChooser();
 	List<TextHighlighter> highliters = new ArrayList<>();
-	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, Color.LIGHT_GRAY);
+	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, new Color(255,165, 0));
+//	PropertyChangeListener myTablePropertyChangeListener = new PropertyChangeListener() {
+//		
+//		@Override
+//		public void propertyChange(PropertyChangeEvent arg0) {
+//			if (arg0.getOldValue() != null) {
+//				JTable tree = (JTable) arg0.getSource();
+//				String newValue = (String) tree.getValueAt(tree.getSelectedRow(), tree.getSelectedColumn());
+//				String key = (String) tree.getValueAt(tree.getSelectedRow(), 0);
+//				try {
+//					schemeUtility.globalEnvironment.update(key, schemeUtility.interpret("(" + newValue + ")"));
+//				} catch (SymbolException | InvalidParameterCountException | ReservedKeyWordException e) {
+//					System.err.println("Sth. went wrong, don't try to be too nasty to the property grid.");
+//				}
+//			}
+//		}
+//	};
 
 	SchemeUtility schemeUtility = SchemeUtility.getInstance();
 	
 	public InterpreterGUI() {
 		schemeUtility.resetEnvironment();
 
-		tapPane.addTab("AST", astPane);
-		tapPane.addTab("Global Env.", globalEnvironmentTable);
 
-		for (String kw: SchemeUtility.keywords) {
-			highliters.add(new TextHighlighter(kw, Color.LIGHT_GRAY));
-		}
+		initializeHighlighters();
 		
-		mainFrame.setSize(800, 600);
+		mainFrame.setSize(1280, 720);
 		mainFrame.setTitle("HPInterpreter for Scheme");
 		mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		mainFrame.add(mainPanel);
@@ -126,200 +346,35 @@ public class InterpreterGUI {
 		menuBar.add(consoleMenu);
 		fileMenu.add(fileOpenMenuItem);
 		fileOpenMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
-		fileOpenMenuItem.addActionListener(new ActionListener() {
-			
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				fileChooser.showOpenDialog(mainFrame);
-				
-
-					File file = fileChooser.getSelectedFile();
-
-					BufferedReader br;
-					try {
-						br = new BufferedReader(new FileReader(file.getPath()));
-						StringBuilder sb = new StringBuilder();
-						String line = br.readLine();
-						while (line != null) {
-						    sb.append(line);
-						    sb.append("\n");
-				            line = br.readLine();
-						}
-						String script = sb.toString();
-						editor.setText(script);
-						br.close();
-					} catch (IOException e) {
-						// TODO Auto-generated catch block
-//						e.printStackTrace();
-					}
-					
-			}
-		});
+		fileOpenMenuItem.addActionListener(fileOpenMenuActionListener);
 
 		codeMenu.add(parseMenuItem);
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
-		parseMenuItem.addActionListener(new ActionListener() {
-			
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-		    	SchemeList result = new SchemeList();
-		    	result = schemeUtility.parse(editor.getText());
-				JTree newAst = schemeUtility.convert(result);
-				ast.setModel(newAst.getModel());
-				expandAll(ast);
-			}
-		});
+		parseMenuItem.addActionListener(parseMenuItemActionListener);
 		codeMenu.add(runMenuItem);
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
-		runMenuItem.addActionListener(new ActionListener() {
-			
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				try {
-					schemeUtility.interpret(editor.getText());
-					
-					recreateGlobalEnvironmentTab();
-					tapPane.setSelectedIndex(1);
-				} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
-					System.err.println(e1.toString());
-					return;
-				} catch (IndexOutOfBoundsException e2) {
-					System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0)).getMessage());
-					return;
-				}
-				System.out.println("Interpreted successfully...");
-			}
-		});
-		debugEnabled.addItemListener(new ItemListener() {
-			
-			@Override
-			public void itemStateChanged(ItemEvent e) {
-				if(e.getStateChange() == ItemEvent.SELECTED) {
-					schemeUtility.setDebug(true);
-					System.out.println("Debug enabled...");
-				} else {
-					schemeUtility.setDebug(false);
-					System.out.println("Debug disabled...");
-				}
-			}
-		});
+		runMenuItem.addActionListener(runMenuActionListener);
+		debugEnabled.addItemListener(debugItemListener);
 		consoleMenu.add(debugEnabled);
 		consoleMenu.add(clearConsoleMenuItem);
 		clearConsoleMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.ALT_MASK));
-		clearConsoleMenuItem.addActionListener(new ActionListener() {
-
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				console.setText("");
-			}
-		});
+		clearConsoleMenuItem.addActionListener(clearConsoleActionListener);
 		
 		codeMenu.add(clearEnvironmentMenuItem);
-		clearEnvironmentMenuItem.addActionListener(new ActionListener() {
-			
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				schemeUtility.resetEnvironment();
-				recreateGlobalEnvironmentTab();
-				tapPane.setSelectedIndex(1);
-			}
-		});
-		
+		clearEnvironmentMenuItem.addActionListener(clearEnvironmentActionListener);
+
+		tabPane.addTab("AST", astPane);
+		tabPane.setPreferredSize(new Dimension(400, 400));
+		recreateGlobalEnvironmentTab();
+		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		editorPane.setBorder(new LineBorder(Color.black, 1));
 		editorMainPane.setPreferredSize(new Dimension(400, 400));
 		TextLineNumber tln = new TextLineNumber(editor);
 		editorPane.setRowHeaderView( tln );
+		editorPane.setPreferredSize(new Dimension(400, 400));
 		editorMainPane.add(editorPane);
-		editor.addCaretListener(new CaretListener() {
-			
-			@Override
-			public void caretUpdate(CaretEvent arg0) {
-
-				editor.getHighlighter().removeAllHighlights();
-				for (TextHighlighter h : highliters) {
-					try {
-						String content = editor.getDocument().getText(0, editor.getDocument().getLength());
-						int curr = 0;
-						while(curr < content.length()) {
-							String rest = content.substring(curr);
-							
-							if(rest.startsWith(h.pattern)) {
-								int from = curr;
-								int to = curr + h.pattern.length();
-								editor.getHighlighter().addHighlight(from, to, h.highliter);
-							}
-							
-							curr++;
-						}
-					} catch (Exception e) {
-					}
-				}
-				try {
-					String content = editor.getDocument().getText(0, editor.getDocument().getLength());
-					BracketResult res = schemeUtility.getCorrespondingBracket(content, editor.getCaretPosition());
-
-					editor.getHighlighter().addHighlight(res.first, res.first+1, bracketHighlighter.highliter);
-					editor.getHighlighter().addHighlight(res.second, res.second+1, bracketHighlighter.highliter);
-				} catch (Exception e) {
-					// TODO: handle exception
-				}
-				
-			}
-		});
-		editor.getDocument().addDocumentListener(new DocumentListener() {
-			
-			@Override
-			public void removeUpdate(DocumentEvent arg0) {
-				editor.getHighlighter().removeAllHighlights();
-				for (TextHighlighter h : highliters) {
-					try {
-						String content = editor.getDocument().getText(0, editor.getDocument().getLength());
-						int curr = 0;
-						while(curr < content.length()) {
-							String rest = content.substring(curr);
-							
-							if(rest.startsWith(h.pattern)) {
-								int from = curr;
-								int to = curr + h.pattern.length();
-								editor.getHighlighter().addHighlight(from, to, h.highliter);
-							}
-							
-							curr++;
-						}
-					} catch (Exception e) {
-					}
-				}
-			}
-			
-			@Override
-			public void insertUpdate(DocumentEvent arg0) {
-				editor.getHighlighter().removeAllHighlights();
-				for (TextHighlighter h : highliters) {
-					try {
-						String content = editor.getDocument().getText(0, editor.getDocument().getLength());
-						int curr = 0;
-						while(curr < content.length()) {
-							String rest = content.substring(curr);
-							
-							if(rest.startsWith(h.pattern)) {
-								int from = curr;
-								int to = curr + h.pattern.length();
-								editor.getHighlighter().addHighlight(from, to, h.highliter);
-							}
-							
-							curr++;
-						}
-					} catch (Exception e) {
-					}
-				}
-			}
-			
-			@Override
-			public void changedUpdate(DocumentEvent arg0) {
-				
-			}
-			
-		});
+		editor.addCaretListener(editorCaretListener);
+		getDocument().addDocumentListener(editorDocumentListener);
 		editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, ActionEvent.CTRL_MASK), "autoCompletion");
 		editor.getActionMap().put("autoCompletion", new AutoComplete(SchemeUtility.keywords, editor));
 		
@@ -328,22 +383,24 @@ public class InterpreterGUI {
 		DefaultCaret caret = (DefaultCaret)console.getCaret();
 		caret.setUpdatePolicy(DefaultCaret.ALWAYS_UPDATE);
 		console.setEditable(false);
+		console.setBackground(Color.BLACK);
+		console.setForeground(Color.WHITE);
+		final Font currFont = consolePane.getFont();
+		console.setFont(new Font("Courier New", currFont.getStyle(), currFont.getSize()));
+		editor.setFont(new Font("Courier New", currFont.getStyle(), currFont.getSize()));
 		
 		astPane.setPreferredSize(new Dimension(200, 400));
 		astPane.setBorder(new LineBorder(Color.black, 1));
 		
-		mainPanel.add(consolePane, BorderLayout.PAGE_END);
-		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
-		splitPane.add(editorMainPane);
-		splitPane.add(tapPane);
-		mainPanel.add(splitPane);
-		//mainPanel.add(editorMainPane, BorderLayout.CENTER);
-		//mainPanel.add(astPane, BorderLayout.LINE_END);
-		//mainPanel.add(tapPane, BorderLayout.LINE_END);
+		mainPanel.add(verticalPanel);
+		horizontalPanel.add(editorMainPane);
+		horizontalPanel.add(tabPane);
+		verticalPanel.add(horizontalPanel);
+		verticalPanel.add(consolePane);
+		
+		
 		redirectSystemStreams();
 		mainFrame.setVisible(true);
-		
-
 	}
 	
 	private void recreateGlobalEnvironmentTab() {
@@ -359,9 +416,9 @@ public class InterpreterGUI {
 		}
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
-		globalEnvironmentTable.setEnabled(false);
-		tapPane.remove(1);
-		tapPane.addTab("Global Env.", new JScrollPane(globalEnvironmentTable));
+		tabPane.remove(globalEnvironmentPane);
+		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
+		tabPane.addTab("Global Env.", globalEnvironmentPane);
 	}
 	
 	private void redirectSystemStreams() {
@@ -432,15 +489,29 @@ public class InterpreterGUI {
 		  System.setErr(new PrintStream(outErr, true));
 		}
 	
-private void expandAll(JTree target) {
-	for (int i = 0; i < target.getRowCount(); i++) {
-		target.expandRow(i);
+	private void expandAll(JTree target) {
+		for (int i = 0; i < target.getRowCount(); i++) {
+			target.expandRow(i);
+		}
 	}
-}
 
-public boolean isDebug() {
-	return debugEnabled.getState();
-}
+	public boolean isDebug() {
+		return debugEnabled.getState();
+	}
+	
+	private Document getDocument() {
+		return editor.getDocument();
+	}
+	
+	private String getEditorText() {
+		return editor.getText();
+	}
+	
+	private void initializeHighlighters() {
+		for (String kw: SchemeUtility.keywords) {
+			highliters.add(new TextHighlighter(kw, new Color(220,220,220)));
+		}
+	}
 
 public static void main(String[] args) {
 	try {
