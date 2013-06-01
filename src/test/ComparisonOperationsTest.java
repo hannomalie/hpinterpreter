@@ -97,4 +97,18 @@ public class ComparisonOperationsTest {
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("1", result.getValue());
 	}
+	@Test
+	public void andEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(if (and (= 1 1) (= 2 2)) 1 2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("1", result.getValue());
+	}
+	@Test
+	public void orEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression ex = parser.parseAll("(if (or (= 1 1) (= 1 2)) 1 2)");
+		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("1", result.getValue());
+	}
 }
