@@ -45,7 +45,7 @@ public class AutoComplete extends AbstractAction {
 			for (String key: possibles) {
 				appender += key + " ";
 			}
-			System.err.println(possibles.size() + " matching builtins found: " + appender);
+			System.err.println(possibles.size() + " matches found: " + appender);
 		} else {
 			System.err.println("No matching builtins found, no autocompletion...");
 		}
@@ -63,21 +63,16 @@ public class AutoComplete extends AbstractAction {
 	}
 
 	public int findLastOccurence(String haystack, char[] needles) {
-		Character[] a = convert(needles);
-		Integer[] b = new Integer[needles.length];
+		int last = 0;
 		
-		for (int i = 0; i < needles.length; i++) {
-			b[i] = haystack.indexOf(String.valueOf(needles[i]));
-		}
-		int highest = Collections.min(Arrays.asList(b));
-		
-		for (int i = 0; i < b.length; i++) {
-			if (b[i] > highest && b[i] >= 0) {
-				highest = b[i];
+		for (char c: needles) {
+			int pos = haystack.lastIndexOf(String.valueOf(c));
+			if (pos > last) {
+				last = pos;
 			}
 		}
 		
-		return highest;
+		return last;
 	}
 	
 	public Character[] convert(char[] chars) {
