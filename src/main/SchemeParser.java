@@ -55,8 +55,7 @@ public class SchemeParser {
 
 			return  (SchemeList) result.getList().get(0);
 		} catch (SyntaxErrorException e) {
-			System.err.println(e);
-			return new SchemeList();
+			return new SchemeList().TRUE();
 		}
 	}
 	
