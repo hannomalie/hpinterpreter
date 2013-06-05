@@ -59,7 +59,7 @@ public class SchemeEvaluator {
 			try {
 				firstTokens = first.getList().get(0).getValue();
 			} catch (Exception e) {
-				// TODO: handle exception
+				return new SchemeList();
 			}
 			SchemeList rest = ((SchemeList) ex).rest();
 

@@ -69,6 +69,14 @@ import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 
+import org.fife.ui.autocomplete.AutoCompletion;
+import org.fife.ui.autocomplete.BasicCompletion;
+import org.fife.ui.autocomplete.CompletionProvider;
+import org.fife.ui.autocomplete.DefaultCompletionProvider;
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
+import org.fife.ui.rtextarea.RTextScrollPane;
+
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -180,7 +188,11 @@ public class InterpreterGUI {
 			}
 		}
 	};
-	JTextPane editor = new JTextPane();
+	//JTextPane editor = new JTextPane();
+	RSyntaxTextArea editor = new RSyntaxTextArea();
+	RTextScrollPane editorPane = new RTextScrollPane(editor);
+	CompletionProvider provider = createCompletionProvider();
+	AutoCompletion ac = new AutoCompletion(provider);
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
 	CaretListener editorCaretListener = new CaretListener() {
 		
@@ -298,7 +310,7 @@ public class InterpreterGUI {
 		}
 		
 	};
-	JScrollPane editorPane = new JScrollPane(editor, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+	//JScrollPane editorPane = new JScrollPane(editor, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 	JTextPane console = new JTextPane();
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
@@ -330,9 +342,9 @@ public class InterpreterGUI {
 	
 	public InterpreterGUI() {
 		schemeUtility.resetEnvironment();
+		ac.install(editor);
 
-
-		initializeHighlighters();
+		//initializeHighlighters();
 		
 		mainFrame.setSize(1280, 720);
 		mainFrame.setTitle("HPInterpreter for Scheme");
@@ -368,15 +380,16 @@ public class InterpreterGUI {
 		recreateGlobalEnvironmentTab();
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		editorPane.setBorder(new LineBorder(Color.black, 1));
+		editorPane.setFoldIndicatorEnabled(true);
 		editorMainPane.setPreferredSize(new Dimension(400, 400));
-		TextLineNumber tln = new TextLineNumber(editor);
-		editorPane.setRowHeaderView( tln );
+		//TextLineNumber tln = new TextLineNumber(editor);
+		//editorPane.setRowHeaderView( tln );
 		editorPane.setPreferredSize(new Dimension(400, 400));
 		editorMainPane.add(editorPane);
-		editor.addCaretListener(editorCaretListener);
+		//editor.addCaretListener(editorCaretListener);
 		getDocument().addDocumentListener(editorDocumentListener);
-		editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, ActionEvent.CTRL_MASK), "autoCompletion");
-		editor.getActionMap().put("autoCompletion", new AutoComplete(SchemeUtility.keywords, editor));
+		//editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, ActionEvent.CTRL_MASK), "autoCompletion");
+		//editor.getActionMap().put("autoCompletion", new AutoComplete(SchemeUtility.keywords, editor));
 		
 		consolePane.setPreferredSize(new Dimension(400, 200));
 		consolePane.setBorder(new LineBorder(Color.black, 1));
@@ -388,7 +401,10 @@ public class InterpreterGUI {
 		final Font currFont = consolePane.getFont();
 		console.setFont(new Font("Courier New", currFont.getStyle(), currFont.getSize()));
 		editor.setFont(new Font("Courier New", currFont.getStyle(), currFont.getSize()));
-		
+		editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_LISP);
+		editor.setCodeFoldingEnabled(true);
+		editor.setAntiAliasingEnabled(true);
+	      
 		astPane.setPreferredSize(new Dimension(200, 400));
 		astPane.setBorder(new LineBorder(Color.black, 1));
 		
@@ -403,6 +419,15 @@ public class InterpreterGUI {
 		mainFrame.setVisible(true);
 	}
 	
+	private DefaultCompletionProvider createCompletionProvider () {
+		DefaultCompletionProvider provider = new DefaultCompletionProvider();
+
+		for (String key: schemeUtility.keywords) {
+		    provider.addCompletion(new BasicCompletion(provider, key));
+		}
+    	return provider;
+	}
+
 	private void recreateGlobalEnvironmentTab() {
 		String[] columnNames = {"Key", "Value"};
 		Map<String, SchemeExpression> env = schemeUtility.globalEnvironment.getEnv();
