@@ -105,7 +105,9 @@ public class SchemeParser {
 		int currentLine = 0;
 		List<String> tokens = new ArrayList<>();
 		List<Integer> lineNumbers = new ArrayList<>();
+		boolean inComment = false;
 		
+		outerloop:
 		for (int i = 0; i < input.length(); i++) {
 			char c = input.charAt(i);
 			
@@ -129,14 +131,8 @@ public class SchemeParser {
 				tokens.add(String.valueOf(c));
 				lineNumbers.add(currentLine);
 				
-			} else if (';' == c && i < input.length()) {
-				while (i < input.length() && c != '\n' && c != '\r') {
-
-					i++;
-					c = input.charAt(i);
-					
-				}
-				currentLine += 1;
+			} else if (';' == c) {
+				inComment = true;
 				
 			} else if ('\r' == c) {
 				if (current.length() > 0) {
@@ -147,6 +143,7 @@ public class SchemeParser {
 					
 				}
 				currentLine += 1;
+				inComment = false;
 				
 			} else if ('\n' == c) {
 				if (current.length() > 0) {
@@ -154,8 +151,8 @@ public class SchemeParser {
 					tokens.add(current);
 					lineNumbers.add(currentLine);
 					current = "";
-					
 				}
+				inComment = false;
 				
 			} else {
 				
