@@ -129,6 +129,15 @@ public class SchemeParser {
 				tokens.add(String.valueOf(c));
 				lineNumbers.add(currentLine);
 				
+			} else if (';' == c && i < input.length()) {
+				while (i < input.length() && c != '\n' && c != '\r') {
+
+					i++;
+					c = input.charAt(i);
+					
+				}
+				currentLine += 1;
+				
 			} else if ('\r' == c) {
 				if (current.length() > 0) {
 
