@@ -50,7 +50,7 @@ public class PlusOperation extends BuiltInOperation {
 				debug("plus gives " + result);
 				return new SchemeString(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException("+", params.get(0).getLineNumber(), "int, float", c.getName());
+			throw new InvalidDataTypeException("+", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getName());
 		}
 
 }

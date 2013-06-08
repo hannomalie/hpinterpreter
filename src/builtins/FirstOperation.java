@@ -17,7 +17,7 @@ public class FirstOperation extends BuiltInOperation {
 		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 
 			if (params.size() != 1) {
-				throw new InvalidParameterCountException("first/head/car", params.getLineNumber(), 1, params.size());
+				throw new InvalidParameterCountException("first/head/car", params, 1, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
@@ -25,7 +25,7 @@ public class FirstOperation extends BuiltInOperation {
 				debug("first returns " + ((SchemeList) evaluatedParam).first());
 				return ((SchemeList) evaluatedParam).first();
 			}
-			throw new InvalidDataTypeException("first", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("first", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", params.get(0).getClass().getName());
 		}
 
 }

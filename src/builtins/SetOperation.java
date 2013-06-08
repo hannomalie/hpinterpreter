@@ -19,7 +19,7 @@ public class SetOperation extends BuiltInOperation {
 		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolException, ReservedKeyWordException {
 			
 			if (params.size() != 2) {
-				throw new InvalidParameterCountException("set!", params.getLineNumber(), 2, params.size());
+				throw new InvalidParameterCountException("set!", params, 2, params.size());
 			}
 			
 			if (params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
@@ -30,7 +30,7 @@ public class SetOperation extends BuiltInOperation {
 				return SchemeExpression.NIL();
 				
 			}
-			throw new InvalidDataTypeException("set!", params.get(0).getLineNumber(), "symbol", "sth. else..");
+			throw new InvalidDataTypeException("set!", params.get(0).getLineNumber(), params.get(0).getPosition(), "symbol", "sth. else..");
 		}
 
 }

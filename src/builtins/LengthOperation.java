@@ -19,7 +19,7 @@ public class LengthOperation extends BuiltInOperation {
 
 			
 			if (params.size() != 1) {
-				throw new InvalidParameterCountException("length", params.getLineNumber(), 1, params.size());
+				throw new InvalidParameterCountException("length", params, 1, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
@@ -27,7 +27,7 @@ public class LengthOperation extends BuiltInOperation {
 				debug("length is " + String.valueOf(((SchemeList) evaluatedParam).size()));
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));
 			}
-			throw new InvalidDataTypeException("length", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("length", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", params.get(0).getClass().getName());
 		}
 
 }

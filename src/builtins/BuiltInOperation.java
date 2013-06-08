@@ -22,7 +22,7 @@ public abstract class BuiltInOperation {
 		
 		for (SchemeExpression schemeExpression : results) {
 			if (!c.isInstance(schemeExpression)) {
-				throw new InvalidDataTypeException("Builtin", 0,  SchemeExpression.class.getName(), c.getClass().getName());
+				throw new InvalidDataTypeException("Builtin", 0, 0,  SchemeExpression.class.getName(), c.getClass().getName());
 			}
 		}
 		

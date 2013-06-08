@@ -1,7 +1,5 @@
 package main;
 
-import java.util.Date;
-
 import builtins.AndOperation;
 import builtins.BeginOperation;
 import builtins.ConsOperation;
@@ -35,7 +33,6 @@ import datatypes.SchemeProcedure;
 import datatypes.SchemeQuote;
 import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
-import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
@@ -146,13 +143,12 @@ public class SchemeEvaluator {
 				
 			} else if (firstTokens.startsWith("let")) {
 				if (rest.size() != 3) {
-					throw new InvalidParameterCountException(ex.getValue(), ex.getLineNumber(), 3, rest.size());
+					throw new InvalidParameterCountException(ex.getValue(), ex, 3, rest.size());
 				} else {
 					SchemeList defines = (SchemeList) rest.get(0);
 					SchemeList values = (SchemeList) rest.get(1);
 					
 					for (int i = 0; i < defines.size(); i++) {
-						//SchemeList pair = (SchemeList) evaluate(((SchemeList) def), env);
 						env.define(defines.get(i).getValue(), evaluate(values.get(i), env));
 					}
 					
@@ -181,13 +177,13 @@ public class SchemeEvaluator {
 			
 		} else if (token.matches(_float)) {
 			debug(token + " matches float");
-			return new SchemeFloat(token);
+			return new SchemeFloat(token, ex);
 		} else if (token.matches(_int)) {
 			debug(token + " matches int");
-			return new SchemeInt(token);
+			return new SchemeInt(token, ex);
 		} else if (token.matches(_string)) {
 			debug(token + " matches string");
-			return new SchemeString(token);
+			return new SchemeString(token, ex);
 		} else if (token.matches(_symbol)) {
 			debug(token + " matches symbol and looked up");
 			return evaluate(env.lookup(token, ex), env);

@@ -36,7 +36,7 @@ public class AndOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.TRUE();
 			}
-			throw new InvalidDataTypeException("And", params.get(0).getLineNumber(), "list", c.getName());
+			throw new InvalidDataTypeException("And", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", c.getName());
 		}
 
 }

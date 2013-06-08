@@ -18,7 +18,7 @@ public class IfOperation extends BuiltInOperation {
 
 			
 			if (params.size() != 3) {
-				throw new InvalidParameterCountException("if", params.getLineNumber(), 3, params.size());
+				throw new InvalidParameterCountException("if", params, 3, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
@@ -31,7 +31,7 @@ public class IfOperation extends BuiltInOperation {
 					return su.evaluator.evaluate(params.get(1), env);
 				}
 			}
-			throw new InvalidDataTypeException("if", params.get(0).getLineNumber(), "true, false", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("if", params.get(0).getLineNumber(), params.get(0).getPosition(), "true, false", params.get(0).getClass().getName());
 		}
 
 }

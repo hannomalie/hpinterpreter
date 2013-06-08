@@ -46,7 +46,7 @@ public class MaxOperation extends BuiltInOperation {
 				debug("max is " + max);
 				return new SchemeFloat(String.valueOf(max));
 			}
-			throw new InvalidDataTypeException("max", params.get(0).getLineNumber(), "int, float", c.getName());
+			throw new InvalidDataTypeException("max", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getName());
 		}
 
 }

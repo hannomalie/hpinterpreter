@@ -35,16 +35,23 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 
 		List<SchemeExpression> copy = new ArrayList<>();
 		copy.add(list.get(0));
-		return new SchemeList(copy);
+		SchemeList first = new SchemeList(copy);
+		first.setLineNumber(list.get(0).getLineNumber());
+		first.setPosition(list.get(0).getPosition());
+		return first;
 	}
 	public SchemeList rest() {
 		if (list == null || list.size() == 0) {
-			return new SchemeList();
+			SchemeList rest = new SchemeList();
+			return rest;
 		}
 		
 		List<SchemeExpression> copy = new ArrayList<>();
 		copy.addAll(list);
-		return new SchemeList(copy.subList(1, copy.size()));
+		SchemeList rest = new SchemeList(copy.subList(1, copy.size()));
+		rest.setLineNumber(list.get(0).getLineNumber());
+		rest.setPosition(list.get(0).getPosition());
+		return rest;
 	}
 	
 	public void add(SchemeExpression ex) {
@@ -84,7 +91,7 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		if (list.size() >= index) {
 			return list.get(index);
 		} else {
-			throw new InvalidParameterCountException("", this.getLineNumber(), index, list.size());
+			throw new InvalidParameterCountException("", this, index, list.size());
 		}
 	}
 	public int size() {

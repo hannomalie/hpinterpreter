@@ -18,7 +18,7 @@ public class RestOperation extends BuiltInOperation {
 
 			
 			if (params.size() != 1) {
-				throw new InvalidParameterCountException("rest/tail/cdr", params.getLineNumber(), 2, params.size());
+				throw new InvalidParameterCountException("rest/tail/cdr", params, 2, params.size());
 			}
 			
 			if (params.get(0) instanceof SchemeList) {
@@ -27,7 +27,7 @@ public class RestOperation extends BuiltInOperation {
 				debug("rest returns " + ((SchemeList) evaluatedParam).rest());
 				return ((SchemeList) evaluatedParam).rest();
 			}
-			throw new InvalidDataTypeException("rest", params.get(0).getLineNumber(), "list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("rest", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", params.get(0).getClass().getName());
 		}
 
 }

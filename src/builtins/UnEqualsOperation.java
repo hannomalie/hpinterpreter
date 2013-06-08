@@ -30,7 +30,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException("!=", params.getLineNumber(), 2, paramsEvaluated.size());
+				throw new InvalidParameterCountException("!=", params, 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -54,7 +54,7 @@ public class UnEqualsOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException("!=", params.get(0).getLineNumber(), "int, float", c.getClass().getName());
+			throw new InvalidDataTypeException("!=", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getClass().getName());
 		}
 
 }

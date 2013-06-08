@@ -27,7 +27,7 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		
 		if (params.size() != this.params.size()) {
-			throw new InvalidParameterCountException(getPattern(), params.getLineNumber(), this.params.size(), params.size());
+			throw new InvalidParameterCountException(getPattern(), params, this.params.size(), params.size());
 		} else {
 			for (int i = 0; i < params.size(); i++) {
 				try {

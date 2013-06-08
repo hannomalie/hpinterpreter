@@ -22,8 +22,17 @@ public class SchemeParser {
 	public char[] charToNextToken = {' ', ')', '('};
 	public char[] charBrackets = {')', '('};
 
-	private List<String> tokens;
-	private List<Integer> lineNumbers;
+	List<String> tokens = new ArrayList<>();
+	List<Integer> lineNumbers = new ArrayList<>();
+	List<Integer> positions = new ArrayList<>();
+	boolean inComment = false;
+	boolean tokenStarted = false;
+	
+	List<List> tokenListLineNumberListPositionList = new ArrayList<>();
+	String current = "";
+	int currentLine = 0;
+	int currentPosition = 0;
+	int tokenStartPosition = 0;
 	
 	public SchemeParser() {
 		
@@ -45,32 +54,36 @@ public class SchemeParser {
 		try {
 			checkParanthesis(input);
 		
-			List<List> twoLists = tokenize(input);
+			List<List> threeLists = tokenize(input);
 			//this.tokens = tokenize(input);
-			this.tokens = twoLists.get(0);
-			this.lineNumbers = twoLists.get(1);
+			this.tokens = threeLists.get(0);
+			this.lineNumbers = threeLists.get(1);
+			this.positions = threeLists.get(2);
 	
 			//parse(tokens, false, result);
-			parse(tokens, lineNumbers, false, result);
+			parse(tokens, lineNumbers, positions, false, result);
 
 			return  (SchemeList) result.getList().get(0);
 		} catch (SyntaxErrorException e) {
-			return new SchemeList().TRUE();
+			new SchemeList();
+			return SchemeExpression.TRUE();
 		}
 	}
 	
 	
-	private SchemeList parse(final List<String> tokens, final List<Integer> lineNumbers, boolean inner, SchemeList currentList) throws SyntaxErrorException {
+	private SchemeList parse(final List<String> tokens, final List<Integer> lineNumbers, List<Integer> positions, boolean inner, SchemeList currentList) throws SyntaxErrorException {
 
         Integer currentLineNumber = lineNumbers.get(0);
+        Integer currentPosition = positions.get(0);
         while (tokens.size() > 0) {
             String current = tokens.get(0);
             tokens.remove(0);
             lineNumbers.remove(0);
+            positions.remove(0);
             
             if ("(".equals(current)) {
             	
-                currentList.add(parse(tokens, lineNumbers, true, new SchemeList()));
+                currentList.add(parse(tokens, lineNumbers, positions, true, new SchemeList()));
                 
             } else if (")".equals(current)) {
 
@@ -80,17 +93,17 @@ public class SchemeParser {
             		
             	} else {
             		
-                    throw new SyntaxErrorException("Unmatched close parent", currentLineNumber);
+                    throw new SyntaxErrorException("Unmatched close parent", currentLineNumber, currentPosition);
             	}
             	
             } else {
             	
-            	currentList.add(new SchemeExpression(current, currentLineNumber));
+            	currentList.add(new SchemeExpression(current, currentLineNumber, currentPosition));
             }
         }
         
         if (inner) {
-            throw new SyntaxErrorException("Unmatched open parent", currentLineNumber);
+            throw new SyntaxErrorException("Unmatched open parent", currentLineNumber, currentPosition);
         } else {
 
             return currentList;
@@ -100,88 +113,124 @@ public class SchemeParser {
 	//public List<String> tokenize(String input) {
 	public List<List> tokenize(String input) {
 				
-		List<List> tokenListLineNumberList = new ArrayList<>();
-		String current = "";
-		int currentLine = 0;
-		List<String> tokens = new ArrayList<>();
-		List<Integer> lineNumbers = new ArrayList<>();
-		boolean inComment = false;
+		clearCounters();
 		
 		outerloop:
-		for (int i = 0; i < input.length(); i++) {
+		for (int i = 0; i < input.length(); i++, currentPosition++) {
 			char c = input.charAt(i);
 			
-			if (c == ' ') {
+			if (c == ' ' && !inComment) {
 				
 				if (current.length() > 0) {
 
-					tokens.add(current);
-					lineNumbers.add(currentLine);
-					current = "";
-					
+					addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
+					resetCurrentToken();
 				}
 				
-			} else if ('(' == c || ')' == c) {
+			} else if (('(' == c || ')' == c) && !inComment) {
 				
 				if(current.length() > 0) {
-					tokens.add(current);
-					lineNumbers.add(currentLine);
-					current = "";
+
+					addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
+					resetCurrentToken();
 				}
-				tokens.add(String.valueOf(c));
-				lineNumbers.add(currentLine);
+				addTokenLineNumberPosition(String.valueOf(c), currentLine, currentPosition);
 				
-			} else if (';' == c) {
+			} else if (';' == c && !inComment) {
+				if(current.length() > 0) {
+
+					addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
+					resetCurrentToken();
+				}
 				inComment = true;
 				
 			} else if ('\r' == c) {
-				if (current.length() > 0) {
+				if (current.length() > 0 && !inComment) {
 
-					tokens.add(current);
-					lineNumbers.add(currentLine);
-					current = "";
-					
+					addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
 				}
+				resetCurrentToken();
 				currentLine += 1;
+				currentPosition = -1;
 				inComment = false;
 				
 			} else if ('\n' == c) {
-				if (current.length() > 0) {
+				if (current.length() > 0 && !inComment) {
 
-					tokens.add(current);
-					lineNumbers.add(currentLine);
-					current = "";
+					addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
+					
 				}
+				resetCurrentToken();
+				currentLine += 1;
+				currentPosition = -1;
 				inComment = false;
 				
 			} else {
-				
+				startToken();
 				current = current + String.valueOf(c);
 				
 			}
 		}
 		
-		if (current.length() > 0) {
-			tokens.add(current);
-			lineNumbers.add(currentLine);
+		if (current.length() > 0 && !inComment) {
+
+			addTokenLineNumberPosition(current, currentLine, tokenStartPosition);
 		}
 
-		tokenListLineNumberList.add(tokens);
-		tokenListLineNumberList.add(lineNumbers);
+		tokenListLineNumberListPositionList.add(tokens);
+		tokenListLineNumberListPositionList.add(lineNumbers);
+		tokenListLineNumberListPositionList.add(positions);
 		//return tokens;
-		return tokenListLineNumberList;
+		return tokenListLineNumberListPositionList;
+	}
+	
+	private void startToken() {
+		if (!tokenStarted) {
+			tokenStarted = true;
+			tokenStartPosition = currentPosition;
+		}
+	}
+	
+	private void endToken() {
+		tokenStarted = false;
+	}
+
+	private void clearCounters() {
+		tokens = new ArrayList<>();
+		lineNumbers = new ArrayList<>();
+		positions = new ArrayList<>();
+		inComment = false;
+		
+		tokenListLineNumberListPositionList = new ArrayList<>();
+		current = "";
+		currentLine = 0;
+		currentPosition = 0;
+		tokenStartPosition = 0;
+	}
+
+	private void addTokenLineNumberPosition(String token, int lineNumber, int position) {
+		if (!inComment) {
+			tokens.add(token);
+			lineNumbers.add(lineNumber);
+			positions.add(position);
+		}
+	}
+
+	private void resetCurrentToken() {
+		current = "";
+		endToken();
 	}
 	
 	public boolean checkParanthesis(String input) throws SyntaxErrorException {
 		boolean check = startsAndEndsWithParanthesis(input);
 //		boolean check = true;
 		if (!check) {
-			throw new SyntaxErrorException("expression is not starting and ending with paranthesis: " + input, new Integer(0));
+			throw new SyntaxErrorException("expression is not starting and ending with paranthesis: " + input, new Integer(0), new Integer(0));
 		}
 		
 		check = paranthesIsBalanced(input);
 		if (!check) {
-			throw new SyntaxErrorException("unequal count of brackets in: " + input, new Integer(0));
+			throw new SyntaxErrorException("unequal count of brackets in: " + input, new Integer(0), new Integer(0));
 		}
 		
 		return check;
@@ -201,7 +250,7 @@ public class SchemeParser {
 				return (countStart == countEnd);
 			}
 		} catch (PatternSyntaxException e) {
-			throw new SyntaxErrorException(input, new Integer(0));
+			throw new SyntaxErrorException(input, new Integer(0), new Integer(0));
 		}
 		return true;
 	}

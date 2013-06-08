@@ -21,7 +21,7 @@ public class DefineOperation extends BuiltInOperation {
 		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			
 			if (params.size() != 2) {
-				throw new InvalidParameterCountException("define", params.getLineNumber(), 2, params.size());
+				throw new InvalidParameterCountException("define", params, 2, params.size());
 			}
 			
 			if (params.size() == 2 && params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
@@ -52,7 +52,7 @@ public class DefineOperation extends BuiltInOperation {
 				}
 				return SchemeExpression.NIL();
 			}
-			throw new InvalidDataTypeException("define", params.get(0).getLineNumber(), "symbol, list", params.get(0).getClass().getName());
+			throw new InvalidDataTypeException("define", params.get(0).getLineNumber(), params.get(0).getPosition(), "symbol, list", params.get(0).getClass().getName());
 		}
 
 }

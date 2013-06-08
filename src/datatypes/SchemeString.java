@@ -10,6 +10,12 @@ public class SchemeString extends SchemeExpression implements BuiltInDatatype {
 	public SchemeString() {
 	}
 
+	public SchemeString(String token, SchemeExpression ex) {
+		super(token);
+		this.setLineNumber(ex.getLineNumber());
+		this.setPosition(ex.getPosition());
+	}
+
 	@Override
 	public String getIdentifier() {
 		return "string";

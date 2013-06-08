@@ -25,10 +25,10 @@ public class ConsOperation extends BuiltInOperation {
 				debug("created list with cons");
 				return ((SchemeList) paramsEvaluated.get(1)).cons(paramsEvaluated.get(0));
 			} else {
-				throw new InvalidDataTypeException(paramsEvaluated.get(0).getValue(), paramsEvaluated.get(1).getLineNumber(), "list", paramsEvaluated.get(1).getClass().getName());
+				throw new InvalidDataTypeException(paramsEvaluated.get(0).getValue(), paramsEvaluated.get(1).getLineNumber(), paramsEvaluated.get(1).getPosition(), "list", paramsEvaluated.get(1).getClass().getName());
 			}
 		} else {
-			throw new InvalidParameterCountException(paramsEvaluated.get(0).getValue(), paramsEvaluated.get(0).getLineNumber(), 2, paramsEvaluated.size());
+			throw new InvalidParameterCountException(paramsEvaluated.get(0).getValue(), paramsEvaluated.get(0), 2, paramsEvaluated.size());
 		}
 	}
 }

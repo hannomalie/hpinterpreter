@@ -42,7 +42,7 @@ public class DevideOperation extends BuiltInOperation {
 				debug("division successful, result is " + result);
 				return new SchemeFloat(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException("devide", params.get(0).getLineNumber(), "int, float", c.getName());
+			throw new InvalidDataTypeException("devide", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getName());
 		}
 
 }

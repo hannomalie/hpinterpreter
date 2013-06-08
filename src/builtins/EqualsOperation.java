@@ -27,7 +27,7 @@ public class EqualsOperation extends BuiltInOperation {
 			}
 			
 			if (paramsEvaluated.size() != 2) {
-				throw new InvalidParameterCountException("equals", params.getLineNumber(), 2, paramsEvaluated.size());
+				throw new InvalidParameterCountException("equals", params, 2, paramsEvaluated.size());
 			}
 			
 			Class<?> c = haveAllCommonDataType(paramsEvaluated);
@@ -63,7 +63,7 @@ public class EqualsOperation extends BuiltInOperation {
 				debug(first + " doesn't equal " + second);
 				return SchemeExpression.FALSE();
 			}
-			throw new InvalidDataTypeException("equals", params.get(0).getLineNumber(), "int, float, string", c.getName());
+			throw new InvalidDataTypeException("equals", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float, string", c.getName());
 		}
 
 }
