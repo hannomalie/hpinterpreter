@@ -27,11 +27,11 @@ public class SchemeUtility {
 	public static synchronized SchemeUtility getInstance() {
     if (uniqInstance == null) {
       uniqInstance = new SchemeUtility();
-		try {
-			uniqInstance.globalEnvironment.define("nil", new SchemeList());
-		} catch (ReservedKeyWordException | SymbolException e) {
-			e.printStackTrace();
-		}
+//		try {
+//			uniqInstance.globalEnvironment.define("nil", new SchemeList());
+//		} catch (ReservedKeyWordException | SymbolException e) {
+//			e.printStackTrace();
+//		}
     }
     return uniqInstance;
 	}
@@ -55,7 +55,9 @@ public class SchemeUtility {
 	}
 
 	public SchemeExpression interpret(String input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		return evaluate(parse(input));
+		SchemeExpression result = evaluate(parse(input));
+		//System.out.println(evaluator.stack);
+		return result;
 	}
 	
 	public SchemeExpression interpretAndReset(String input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
@@ -75,11 +77,11 @@ public class SchemeUtility {
 
 	public void resetEnvironment() {
 		globalEnvironment = new Environment();
-		try {
-			globalEnvironment.define("nil", new SchemeList());
-		} catch (ReservedKeyWordException | SymbolException e) {
-			e.printStackTrace();
-		}
+//		try {
+//			globalEnvironment.define("nil", new SchemeList());
+//		} catch (ReservedKeyWordException | SymbolException e) {
+//			e.printStackTrace();
+//		}
 	}
 
 	public boolean isDebug() {

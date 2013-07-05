@@ -59,6 +59,8 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import com.alee.laf.WebLookAndFeel;
+
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -127,6 +129,7 @@ public class InterpreterGUI {
 				schemeUtility.interpret(getEditorText());
 				
 				recreateGlobalEnvironmentTab();
+				recreateStackTab();
 				tabPane.setSelectedIndex(1);
 			} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 				System.err.println(e1.toString());
@@ -299,6 +302,8 @@ public class InterpreterGUI {
 	JTabbedPane tabPane = new JTabbedPane();
 	JTable globalEnvironmentTable = new JTable();
 	JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
+	JTable stackTable = new JTable();
+	JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	JFileChooser fileChooser = new JFileChooser();
 	List<TextHighlighter> highliters = new ArrayList<>();
@@ -360,6 +365,7 @@ public class InterpreterGUI {
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		recreateGlobalEnvironmentTab();
+		recreateStackTab();
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		editorPane.setBorder(new LineBorder(Color.black, 1));
 		editorPane.setFoldIndicatorEnabled(true);
@@ -426,6 +432,21 @@ public class InterpreterGUI {
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
+	}
+	
+	private void recreateStackTab() {
+		String[] columnNames = {"Number", "Entry"};
+		List stack = schemeUtility.evaluator.stack;
+		String[][] values = new String[stack.size()][2];
+		
+		for (int i = 0; i < stack.size(); i++) {
+			values[i][0] = String.valueOf(i);
+			values[i][1] = stack.get(i).toString();
+		}
+		stackTable = new JTable(values, columnNames);
+		tabPane.remove(stackPane);
+		stackPane = new JScrollPane(stackTable);
+		tabPane.addTab("Stack", stackPane);
 	}
 	
 	private void redirectSystemStreams() {
@@ -521,17 +542,8 @@ public class InterpreterGUI {
 	}
 
 public static void main(String[] args) {
-	try {
-		UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-	} catch (ClassNotFoundException e) {
-		e.printStackTrace();
-	} catch (InstantiationException e) {
-		e.printStackTrace();
-	} catch (IllegalAccessException e) {
-		e.printStackTrace();
-	} catch (UnsupportedLookAndFeelException e) {
-		e.printStackTrace();
-	}
+	
+	WebLookAndFeel.install();
 	new InterpreterGUI();
 }
 }

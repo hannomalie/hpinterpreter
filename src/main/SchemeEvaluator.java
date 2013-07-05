@@ -1,5 +1,8 @@
 package main;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import builtins.AndOperation;
 import builtins.BeginOperation;
 import builtins.ConsOperation;
@@ -39,16 +42,27 @@ import exceptions.SymbolException;
 
 public class SchemeEvaluator {
 	
-	private boolean isDebug = false;
+	public List<SchemeExpression> stack = new ArrayList<>();
+	public SchemeExpression currentExpression = new SchemeExpression();
+	public SchemeExpression currentResult = new SchemeExpression();
+	public Environment currentEnvironment = new Environment();
 	
 	public static String _float = new SchemeFloat().getPattern();
 	public static String _int = new SchemeInt().getPattern();
 	public static String _symbol = new SchemeSymbol().getPattern();
 	public static String _string = new SchemeString().getPattern();
 
+	public void evaluateAll(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
+		currentExpression = ex;
+		currentEnvironment = env;
+		currentResult = evaluate(currentExpression, currentEnvironment);
+		//return currentResult;
+	}
+	
+	
 	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
 		String token = ex.getValue();
-		
+		stack.add(ex);
 		if (ex instanceof SchemeList) {
 
 			SchemeList first = ((SchemeList) ex).first();
@@ -197,5 +211,4 @@ public class SchemeEvaluator {
 	private void debug(String string) {
 		SchemeUtility.getInstance().debug(string);
 	}
-	
 }
