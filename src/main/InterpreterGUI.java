@@ -44,6 +44,8 @@ import javax.swing.KeyStroke;
 import javax.swing.border.LineBorder;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
@@ -85,6 +87,7 @@ import exceptions.SyntaxErrorException;
 
 public class InterpreterGUI {
 	Thread interpreterThread;
+	InfoFrame infoFrame = new InfoFrame();
 	JFrame mainFrame = new JFrame();
 	JPanel mainPanel = new JPanel();
 	JSplitPane horizontalPanel = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
@@ -203,10 +206,11 @@ public class InterpreterGUI {
 		}
 	};
 
-	WebButton stepForward = new com.alee.laf.button.WebButton("Step", loadIcon("Play Green Button.png"));
+	WebButton run = new WebButton("Run", loadIcon("Play Green Button.png"));
+	WebButton stepForward = new WebButton("Step", loadIcon("Play Green Button.png"));
 	WebToggleButton singleStepModeButton = new WebToggleButton("Singlestep Mode");
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
-	WebButton helpButton = new com.alee.laf.button.WebButton(loadIcon("Help Blue Button.png"));
+	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
 	com.alee.extended.panel.WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
@@ -380,8 +384,17 @@ public class InterpreterGUI {
 		//menuBar.add(fileMenu);
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
+		menuBar.add(run);
 		menuBar.add(stepForward);
+		stepForward.setEnabled(false);
 		menuBar.add(modeButtonGroup);
+		helpButton.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				infoFrame.setVisible(true);
+			}
+		});
 		menuBar.add(helpButton);
 		modeButtonGroup.setButtonsDrawFocus(true);
 		regularModeButton.setSelected(true);
@@ -391,7 +404,9 @@ public class InterpreterGUI {
 			public void itemStateChanged(ItemEvent arg0) {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
 					schemeUtility.evaluator.mode = Mode.Regular;
-					stepForward.setIcon(loadIcon("Play Green Button.png"));
+					stepForward.setEnabled(false);
+					run.setEnabled(true);
+					stepForward.setIcon(loadIcon("Play Blue Button.png"));
 				}
 			}
 		});
@@ -402,6 +417,9 @@ public class InterpreterGUI {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
 					schemeUtility.evaluator.mode = Mode.SingleStep;
 					stepForward.setIcon(loadIcon("Play Blue Button.png"));
+					stepForward.setText("Step");
+					stepForward.setEnabled(true);
+					run.setEnabled(false);
 				}
 			}
 		});
