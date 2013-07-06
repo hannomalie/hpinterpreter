@@ -1,6 +1,8 @@
 package main;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
 import javax.swing.JTree;
@@ -77,6 +79,8 @@ public class SchemeUtility {
 
 	public void resetEnvironment() {
 		globalEnvironment = new Environment();
+		//evaluator.stack = new ArrayList<>();
+		evaluator.stack = new CopyOnWriteArrayList<>();
 //		try {
 //			globalEnvironment.define("nil", new SchemeList());
 //		} catch (ReservedKeyWordException | SymbolException e) {

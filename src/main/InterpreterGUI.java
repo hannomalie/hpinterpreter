@@ -37,6 +37,8 @@ import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.LineBorder;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
@@ -50,6 +52,8 @@ import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
 
+import main.SchemeEvaluator.Mode;
+
 import org.fife.ui.autocomplete.AutoCompletion;
 import org.fife.ui.autocomplete.BasicCompletion;
 import org.fife.ui.autocomplete.CompletionProvider;
@@ -59,7 +63,9 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import com.alee.extended.panel.WebButtonGroup;
 import com.alee.laf.WebLookAndFeel;
+import com.alee.laf.button.WebToggleButton;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
@@ -70,6 +76,7 @@ import exceptions.SymbolException;
 import exceptions.SyntaxErrorException;
 
 public class InterpreterGUI {
+	Thread interpreterThread;
 	JFrame mainFrame = new JFrame();
 	JPanel mainPanel = new JPanel();
 	JSplitPane horizontalPanel = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
@@ -125,20 +132,29 @@ public class InterpreterGUI {
 		
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			try {
-				schemeUtility.interpret(getEditorText());
+			interpreterThread = new Thread(new Runnable() {
 				
-				recreateGlobalEnvironmentTab();
-				recreateStackTab();
-				tabPane.setSelectedIndex(1);
-			} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
-				System.err.println(e1.toString());
-				return;
-			} catch (IndexOutOfBoundsException e2) {
-				System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
-				return;
-			}
-			System.out.println("Interpreted successfully...");
+				@Override
+				public void run() {
+					try {
+						
+						schemeUtility.interpret(getEditorText());
+
+						//schemeUtility.interpret(getEditorText());
+						
+					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
+						System.err.println(e1.toString());
+						return;
+					} catch (IndexOutOfBoundsException e2) {
+						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
+						return;
+					}
+				}
+			}, "Test");
+			interpreterThread.start();
+			recreateGlobalEnvironmentTab();
+			recreateStackTab();
+			//System.out.println("Interpreted successfully...");
 		}
 	};
 	JMenuItem clearEnvironmentMenuItem = new JMenuItem("Clear Environment");
@@ -173,6 +189,11 @@ public class InterpreterGUI {
 			}
 		}
 	};
+
+	com.alee.laf.button.WebButton stepForward = new com.alee.laf.button.WebButton("Step");
+	com.alee.laf.button.WebToggleButton singleStepModeButton = new WebToggleButton("Step");
+	com.alee.laf.button.WebToggleButton regularModeButton = new WebToggleButton("Play");
+	com.alee.extended.panel.WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
@@ -329,6 +350,7 @@ public class InterpreterGUI {
 	
 	public InterpreterGUI() {
 		schemeUtility.resetEnvironment();
+		schemeUtility.evaluator.gui = this;
 		ac.install(editor);
 
 		//initializeHighlighters();
@@ -343,6 +365,28 @@ public class InterpreterGUI {
 		menuBar.add(fileMenu);
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
+		menuBar.add(stepForward);
+		menuBar.add(modeButtonGroup);
+		modeButtonGroup.setButtonsDrawFocus(true);
+		regularModeButton.setSelected(true);
+		regularModeButton.addItemListener(new ItemListener() {
+			
+			@Override
+			public void itemStateChanged(ItemEvent arg0) {
+				if(arg0.getStateChange() == ItemEvent.SELECTED) {
+					schemeUtility.evaluator.mode = Mode.Regular;
+				}
+			}
+		});
+		singleStepModeButton.addItemListener(new ItemListener() {
+			
+			@Override
+			public void itemStateChanged(ItemEvent arg0) {
+				if(arg0.getStateChange() == ItemEvent.SELECTED) {
+					schemeUtility.evaluator.mode = Mode.SingleStep;
+				}
+			}
+		});
 		fileMenu.add(fileOpenMenuItem);
 		fileOpenMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
 		fileOpenMenuItem.addActionListener(fileOpenMenuActionListener);
@@ -362,6 +406,13 @@ public class InterpreterGUI {
 		codeMenu.add(clearEnvironmentMenuItem);
 		clearEnvironmentMenuItem.addActionListener(clearEnvironmentActionListener);
 
+		stepForward.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				schemeUtility.evaluator.stepRequested = true;
+			}
+		});
+		
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		recreateGlobalEnvironmentTab();
@@ -434,7 +485,7 @@ public class InterpreterGUI {
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
 	}
 	
-	private void recreateStackTab() {
+	public void recreateStackTab() {
 		String[] columnNames = {"Number", "Entry"};
 		List stack = schemeUtility.evaluator.stack;
 		String[][] values = new String[stack.size()][2];
@@ -447,6 +498,7 @@ public class InterpreterGUI {
 		tabPane.remove(stackPane);
 		stackPane = new JScrollPane(stackTable);
 		tabPane.addTab("Stack", stackPane);
+		tabPane.setSelectedIndex(2);
 	}
 	
 	private void redirectSystemStreams() {

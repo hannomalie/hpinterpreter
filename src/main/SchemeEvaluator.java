@@ -2,6 +2,9 @@ package main;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import javax.swing.JTable;
 
 import builtins.AndOperation;
 import builtins.BeginOperation;
@@ -42,7 +45,17 @@ import exceptions.SymbolException;
 
 public class SchemeEvaluator {
 	
-	public List<SchemeExpression> stack = new ArrayList<>();
+	public enum Mode {
+		SingleStep,
+		Regular
+	}
+	
+	public InterpreterGUI gui;
+	public volatile Mode mode = Mode.SingleStep;
+	public volatile boolean stepRequested = true;
+	
+	java.util.concurrent.CopyOnWriteArrayList<SchemeExpression> stack = new CopyOnWriteArrayList<SchemeExpression>();
+	//public List<SchemeExpression> stack = new ArrayList<>();
 	public SchemeExpression currentExpression = new SchemeExpression();
 	public SchemeExpression currentResult = new SchemeExpression();
 	public Environment currentEnvironment = new Environment();
@@ -57,10 +70,25 @@ public class SchemeEvaluator {
 		currentEnvironment = env;
 		currentResult = evaluate(currentExpression, currentEnvironment);
 		//return currentResult;
+		gui.recreateStackTab();
 	}
 	
 	
 	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
+		
+		
+		while (!stepRequested && mode == Mode.SingleStep) {
+			try {
+				Thread.sleep(200);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		stepRequested = false;
+		if (mode == Mode.SingleStep) {
+			gui.recreateStackTab();
+		}
+		
 		String token = ex.getValue();
 		stack.add(ex);
 		if (ex instanceof SchemeList) {
