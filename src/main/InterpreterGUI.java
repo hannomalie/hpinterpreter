@@ -1,10 +1,18 @@
 package main;
 
+import static main.Util.*;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridLayout;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.dnd.DnDConstants;
+import java.awt.dnd.DropTarget;
+import java.awt.dnd.DropTargetDropEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -21,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.JCheckBoxMenuItem;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -34,11 +41,7 @@ import javax.swing.JTable;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.LineBorder;
-import javax.swing.event.AncestorEvent;
-import javax.swing.event.AncestorListener;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
@@ -60,12 +63,17 @@ import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.DefaultCompletionProvider;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
-import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import com.alee.extended.filechooser.SelectionMode;
+import com.alee.extended.filechooser.WebFileChooser;
+import com.alee.extended.filechooser.WebFileDrop;
 import com.alee.extended.panel.WebButtonGroup;
 import com.alee.laf.WebLookAndFeel;
+import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
+import com.alee.laf.label.WebLabel;
+import com.alee.laf.scroll.WebScrollPane;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
@@ -90,11 +98,14 @@ public class InterpreterGUI {
 		
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
-			fileChooser.showOpenDialog(mainFrame);
+			//fileChooser.showOpenDialog(mainFrame);
+			fileChooser.showDialog(mainFrame);
 			
 
-				File file = fileChooser.getSelectedFile();
-
+				//File file = fileChooser.getSelectedFile();
+			if ( fileChooser.getResult() == com.alee.laf.StyleConstants.OK_OPTION )
+            {
+                File file = fileChooser.getSelectedFile();
 				BufferedReader br;
 				try {
 					br = new BufferedReader(new FileReader(file.getPath()));
@@ -112,7 +123,8 @@ public class InterpreterGUI {
 					// TODO Auto-generated catch block
 //					e.printStackTrace();
 				}
-				
+
+            }
 		}
 	};
 	JMenuItem parseMenuItem = new JMenuItem("Parse");
@@ -164,6 +176,7 @@ public class InterpreterGUI {
 		public void actionPerformed(ActionEvent arg0) {
 			schemeUtility.resetEnvironment();
 			recreateGlobalEnvironmentTab();
+			recreateStackTab();
 			tabPane.setSelectedIndex(1);
 		}
 	};
@@ -190,9 +203,10 @@ public class InterpreterGUI {
 		}
 	};
 
-	com.alee.laf.button.WebButton stepForward = new com.alee.laf.button.WebButton("Step");
-	com.alee.laf.button.WebToggleButton singleStepModeButton = new WebToggleButton("Step");
-	com.alee.laf.button.WebToggleButton regularModeButton = new WebToggleButton("Play");
+	WebButton stepForward = new com.alee.laf.button.WebButton("Step", loadIcon("Play Green Button.png"));
+	WebToggleButton singleStepModeButton = new WebToggleButton("Singlestep Mode");
+	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
+	WebButton helpButton = new com.alee.laf.button.WebButton(loadIcon("Help Blue Button.png"));
 	com.alee.extended.panel.WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
@@ -326,7 +340,8 @@ public class InterpreterGUI {
 	JTable stackTable = new JTable();
 	JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-	JFileChooser fileChooser = new JFileChooser();
+	//JFileChooser fileChooser = new JFileChooser();
+	WebFileChooser fileChooser = new WebFileChooser(mainFrame, "Open");
 	List<TextHighlighter> highliters = new ArrayList<>();
 	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, new Color(255,165, 0));
 //	PropertyChangeListener myTablePropertyChangeListener = new PropertyChangeListener() {
@@ -362,11 +377,12 @@ public class InterpreterGUI {
 		mainPanel.setLayout(new BorderLayout(10,10));
 		mainPanel.add(menuBar, BorderLayout.PAGE_START);
 
-		menuBar.add(fileMenu);
+		//menuBar.add(fileMenu);
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
 		menuBar.add(stepForward);
 		menuBar.add(modeButtonGroup);
+		menuBar.add(helpButton);
 		modeButtonGroup.setButtonsDrawFocus(true);
 		regularModeButton.setSelected(true);
 		regularModeButton.addItemListener(new ItemListener() {
@@ -375,6 +391,7 @@ public class InterpreterGUI {
 			public void itemStateChanged(ItemEvent arg0) {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
 					schemeUtility.evaluator.mode = Mode.Regular;
+					stepForward.setIcon(loadIcon("Play Green Button.png"));
 				}
 			}
 		});
@@ -384,12 +401,14 @@ public class InterpreterGUI {
 			public void itemStateChanged(ItemEvent arg0) {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
 					schemeUtility.evaluator.mode = Mode.SingleStep;
+					stepForward.setIcon(loadIcon("Play Blue Button.png"));
 				}
 			}
 		});
-		fileMenu.add(fileOpenMenuItem);
+		//fileMenu.add(fileOpenMenuItem);
 		fileOpenMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
 		fileOpenMenuItem.addActionListener(fileOpenMenuActionListener);
+		fileChooser.setSelectionMode ( SelectionMode.SINGLE_SELECTION );
 
 		codeMenu.add(parseMenuItem);
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
@@ -421,6 +440,36 @@ public class InterpreterGUI {
 		editorPane.setBorder(new LineBorder(Color.black, 1));
 		editorPane.setFoldIndicatorEnabled(true);
 		editorMainPane.setPreferredSize(new Dimension(400, 400));
+		editor.setDropTarget(new DropTarget() {
+			public synchronized void drop(DropTargetDropEvent evt) {
+		        try {
+		            evt.acceptDrop(DnDConstants.ACTION_COPY);
+		            List<File> droppedFiles = (List<File>) evt.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
+		            File file = droppedFiles.get(0);
+		            
+		            BufferedReader br;
+					try {
+						br = new BufferedReader(new FileReader(file.getPath()));
+						StringBuilder sb = new StringBuilder();
+						String line = br.readLine();
+						while (line != null) {
+						    sb.append(line);
+						    sb.append("\n");
+				            line = br.readLine();
+						}
+						String script = sb.toString();
+						editor.setText(script);
+						br.close();
+					} catch (IOException e) {
+						// TODO Auto-generated catch block
+//						e.printStackTrace();
+					}
+		            
+		        } catch (Exception ex) {
+		            ex.printStackTrace();
+		        }
+		    }
+		});
 		//TextLineNumber tln = new TextLineNumber(editor);
 		//editorPane.setRowHeaderView( tln );
 		editorPane.setPreferredSize(new Dimension(400, 400));

@@ -76,21 +76,12 @@ public class SchemeEvaluator {
 	
 	public SchemeExpression evaluate(SchemeExpression ex, Environment env) throws SymbolException, ReservedKeyWordException, InvalidParameterCountException {
 		
-		
-		while (!stepRequested && mode == Mode.SingleStep) {
-			try {
-				Thread.sleep(200);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
-			}
-		}
-		stepRequested = false;
-		if (mode == Mode.SingleStep) {
-			gui.recreateStackTab();
-		}
+		requestStep();
 		
 		String token = ex.getValue();
 		stack.add(ex);
+		
+		
 		if (ex instanceof SchemeList) {
 
 			SchemeList first = ((SchemeList) ex).first();
@@ -235,6 +226,21 @@ public class SchemeEvaluator {
 		}
 		return ex;
 	}
+
+	private void requestStep() {
+		while (!stepRequested && mode == Mode.SingleStep) {
+			try {
+				Thread.sleep(200);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		stepRequested = false;
+		if (mode == Mode.SingleStep) {
+			gui.recreateStackTab();
+		}
+	}
+
 
 	private void debug(String string) {
 		SchemeUtility.getInstance().debug(string);
