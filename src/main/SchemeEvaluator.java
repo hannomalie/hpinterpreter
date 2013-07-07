@@ -193,6 +193,9 @@ public class SchemeEvaluator {
 			} else if (firstTokens.startsWith("quote")) {
 				return new SchemeQuote(rest);
 				
+			} else if (firstTokens == "void") {
+				debug(token + " is void");
+				return SchemeList.NIL();
 			} else if (firstTokens.matches(_symbol)) {
 				debug(firstTokens + " is symbol and looked up");
 				SchemeExpression symbol = evaluate(env.lookup(firstTokens, first), env);
@@ -219,7 +222,7 @@ public class SchemeEvaluator {
 		} else if (token.matches(_string)) {
 			debug(token + " matches string");
 			return new SchemeString(token, ex);
-		}  else if (ex instanceof SchemeVoid || token == "void") {
+		} else if (ex instanceof SchemeVoid || token == "void") {
 			debug(token + " is void");
 			return ex;
 		} else if (token.matches(_symbol)) {
