@@ -51,7 +51,7 @@ public class SchemeEvaluator {
 	}
 	
 	public InterpreterGUI gui;
-	public volatile Mode mode = Mode.SingleStep;
+	public volatile Mode mode = Mode.Regular;
 	public volatile boolean stepRequested = true;
 	
 	java.util.concurrent.CopyOnWriteArrayList<SchemeExpression> stack = new CopyOnWriteArrayList<SchemeExpression>();
@@ -228,16 +228,19 @@ public class SchemeEvaluator {
 	}
 
 	private void requestStep() {
-		while (!stepRequested && mode == Mode.SingleStep) {
+		while ((!stepRequested && mode == Mode.SingleStep) || mode != Mode.Regular) {
 			try {
 				Thread.sleep(200);
+				System.out.println("waiting");
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
 		}
-		stepRequested = false;
 		if (mode == Mode.SingleStep) {
 			gui.recreateStackTab();
+			stepRequested = false;
+		} else if (mode == Mode.Regular) {
+			stepRequested = true;
 		}
 	}
 

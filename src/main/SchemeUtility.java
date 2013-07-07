@@ -57,6 +57,7 @@ public class SchemeUtility {
 	}
 
 	public SchemeExpression interpret(String input) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		evaluator.stack = new CopyOnWriteArrayList<>();
 		SchemeExpression result = evaluate(parse(input));
 		//System.out.println(evaluator.stack);
 		return result;

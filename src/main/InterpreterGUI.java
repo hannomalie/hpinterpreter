@@ -164,12 +164,13 @@ public class InterpreterGUI {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
 					}
+
+					recreateGlobalEnvironmentTab();
+					recreateStackTab();
+					System.out.println("Interpreted successfully...");
 				}
 			}, "Test");
 			interpreterThread.start();
-			recreateGlobalEnvironmentTab();
-			recreateStackTab();
-			//System.out.println("Interpreted successfully...");
 		}
 	};
 	JMenuItem clearEnvironmentMenuItem = new JMenuItem("Clear Environment");
@@ -338,11 +339,11 @@ public class InterpreterGUI {
 	JTextPane console = new JTextPane();
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
-	JTabbedPane tabPane = new JTabbedPane();
-	JTable globalEnvironmentTable = new JTable();
-	JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
-	JTable stackTable = new JTable();
-	JScrollPane stackPane = new JScrollPane(stackTable);
+	volatile JTabbedPane tabPane = new JTabbedPane();
+	volatile JTable globalEnvironmentTable = new JTable();
+	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
+	volatile JTable stackTable = new JTable();
+	volatile JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	//JFileChooser fileChooser = new JFileChooser();
 	WebFileChooser fileChooser = new WebFileChooser(mainFrame, "Open");
@@ -449,6 +450,8 @@ public class InterpreterGUI {
 				schemeUtility.evaluator.stepRequested = true;
 			}
 		});
+		
+		run.addActionListener(runMenuActionListener);
 		
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
