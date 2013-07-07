@@ -41,6 +41,7 @@ import javax.swing.JTable;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
+import javax.swing.ToolTipManager;
 import javax.swing.border.LineBorder;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
@@ -76,6 +77,7 @@ import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
 import com.alee.laf.label.WebLabel;
 import com.alee.laf.scroll.WebScrollPane;
+import com.alee.managers.tooltip.TooltipManager;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
@@ -207,13 +209,13 @@ public class InterpreterGUI {
 		}
 	};
 
-	WebButton run = new WebButton("Run", loadIcon("Play Green Button.png"));
-	WebButton resume = new WebButton("Resume", loadIcon("Play All.png"));
-	WebButton stepForward = new WebButton("Step", loadIcon("Play.png"));
+	WebButton run = new WebButton(loadIcon("Play Green Button.png"));
+	WebButton resume = new WebButton(loadIcon("Play All.png"));
+	WebButton stepForward = new WebButton(loadIcon("Play.png"));
 	WebToggleButton singleStepModeButton = new WebToggleButton("Singlestep Mode");
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
-	com.alee.extended.panel.WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
+	WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
@@ -446,7 +448,7 @@ public class InterpreterGUI {
 				schemeUtility.evaluator.stepRequested = true;
 			}
 		});
-		
+
 		run.addActionListener(runMenuActionListener);
 		resume.addActionListener(new ActionListener() {
 			
@@ -455,6 +457,12 @@ public class InterpreterGUI {
 				setEvaluatorMode(Mode.Regular);
 			}
 		});
+		TooltipManager.setTooltip(run, "Run");
+		TooltipManager.setTooltip(stepForward, "Step Forward");
+		TooltipManager.setTooltip(resume, "Resume");
+		TooltipManager.setTooltip(helpButton, "Info about everything");
+		TooltipManager.setTooltip(singleStepModeButton, "Awaits a step command for every outstanding instruction");
+		TooltipManager.setTooltip(regularModeButton, "Executes the script without interruption");
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		recreateGlobalEnvironmentTab();

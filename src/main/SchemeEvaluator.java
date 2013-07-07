@@ -231,7 +231,7 @@ public class SchemeEvaluator {
 		while ((!stepRequested && mode == Mode.SingleStep)) {
 			try {
 				Thread.sleep(200);
-				System.out.println("waiting");
+				//System.out.println("waiting");
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
