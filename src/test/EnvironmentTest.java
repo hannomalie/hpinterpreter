@@ -11,6 +11,7 @@ import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
+import datatypes.SchemeVoid;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
@@ -74,8 +75,7 @@ public class EnvironmentTest {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define test (lambda (num1 num2) (+ num1 num2)))");
 		SchemeExpression evaluated = su.evaluate(parsed);
-		Assert.assertTrue(evaluated instanceof SchemeList);
-		su.globalEnvironment.contains("test");
+		Assert.assertTrue(evaluated instanceof SchemeVoid);
 		SchemeExpression resultOfAddition = su.interpret("(test 1 2)");
 		SchemeExpression resultOfAddition2 = su.interpret("(test 4.1 2.2)");
 		Assert.assertTrue(resultOfAddition instanceof SchemeInt);
@@ -88,7 +88,7 @@ public class EnvironmentTest {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression parsed = su.parse("(define (test num1 num2) (+ num1 num2))");
 		SchemeExpression evaluated = su.evaluate(parsed);
-		Assert.assertTrue(evaluated instanceof SchemeList);
+		Assert.assertTrue(evaluated instanceof SchemeVoid);
 		su.globalEnvironment.contains("test");
 		SchemeExpression resultOfAddition = su.interpret("(test 1 2)");
 		SchemeExpression resultOfAddition2 = su.interpret("(test 4.1 2.2)");

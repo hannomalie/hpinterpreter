@@ -39,6 +39,7 @@ import datatypes.SchemeProcedure;
 import datatypes.SchemeQuote;
 import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
+import datatypes.SchemeVoid;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
@@ -79,7 +80,8 @@ public class SchemeEvaluator {
 		requestStep();
 		
 		String token = ex.getValue();
-		stack.add(ex);
+		addToStack(ex);
+		
 		
 		
 		if (ex instanceof SchemeList) {
@@ -217,6 +219,9 @@ public class SchemeEvaluator {
 		} else if (token.matches(_string)) {
 			debug(token + " matches string");
 			return new SchemeString(token, ex);
+		}  else if (ex instanceof SchemeVoid || token == "void") {
+			debug(token + " is void");
+			return ex;
 		} else if (token.matches(_symbol)) {
 			debug(token + " matches symbol and looked up");
 			return evaluate(env.lookup(token, ex), env);
@@ -226,6 +231,13 @@ public class SchemeEvaluator {
 		}
 		return ex;
 	}
+
+	private void addToStack(SchemeExpression ex) {
+		if (!(ex instanceof SchemeVoid)) {
+			stack.add(ex);
+		}
+	}
+
 
 	private void requestStep() {
 		while ((!stepRequested && mode == Mode.SingleStep)) {

@@ -3,6 +3,7 @@ package builtins;
 import datatypes.Environment;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
+import datatypes.SchemeVoid;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
@@ -20,13 +21,13 @@ public class PrintOperation extends BuiltInOperation {
 				output += su.evaluate(params.get(0), env);
 			} catch (SymbolException e) {
 				System.err.println(e);
-				return params;
+				return new SchemeVoid();
 			}
 			
-			System.out.println("PrintOperation: " + output.trim());
+			System.out.println(">>> " + output.trim());
 
 			debug("print returns nil");
-			return SchemeList.NIL();
+			return new SchemeVoid();
 		}
 
 }

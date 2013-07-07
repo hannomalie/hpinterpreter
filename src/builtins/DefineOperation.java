@@ -6,6 +6,7 @@ import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import datatypes.SchemeProcedure;
 import datatypes.SchemeSymbol;
+import datatypes.SchemeVoid;
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
@@ -36,7 +37,7 @@ public class DefineOperation extends BuiltInOperation {
 					System.err.println(e);
 				}
 
-				return SchemeExpression.NIL();
+				return new SchemeVoid();
 				
 			} else if (params.size() == 2 && params.get(0) instanceof SchemeList && params.get(1) instanceof SchemeList) {
 				SchemeList definition = (SchemeList) params.get(0);
@@ -50,7 +51,7 @@ public class DefineOperation extends BuiltInOperation {
 				} catch (ReservedKeyWordException | SymbolException e) {
 					System.err.println(e);
 				}
-				return SchemeExpression.NIL();
+				return new SchemeVoid();
 			}
 			throw new InvalidDataTypeException("define", params.get(0).getLineNumber(), params.get(0).getPosition(), "symbol, list", params.get(0).getClass().getName());
 		}
