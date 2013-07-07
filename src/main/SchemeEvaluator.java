@@ -228,7 +228,7 @@ public class SchemeEvaluator {
 	}
 
 	private void requestStep() {
-		while ((!stepRequested && mode == Mode.SingleStep) || mode != Mode.Regular) {
+		while ((!stepRequested && mode == Mode.SingleStep)) {
 			try {
 				Thread.sleep(200);
 				System.out.println("waiting");

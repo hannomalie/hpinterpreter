@@ -208,7 +208,8 @@ public class InterpreterGUI {
 	};
 
 	WebButton run = new WebButton("Run", loadIcon("Play Green Button.png"));
-	WebButton stepForward = new WebButton("Step", loadIcon("Play Green Button.png"));
+	WebButton resume = new WebButton("Resume", loadIcon("Play All.png"));
+	WebButton stepForward = new WebButton("Step", loadIcon("Play.png"));
 	WebToggleButton singleStepModeButton = new WebToggleButton("Singlestep Mode");
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
@@ -386,8 +387,10 @@ public class InterpreterGUI {
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
 		menuBar.add(run);
+		menuBar.add(resume);
 		menuBar.add(stepForward);
 		stepForward.setEnabled(false);
+		resume.setEnabled(false);
 		menuBar.add(modeButtonGroup);
 		helpButton.addActionListener(new ActionListener() {
 			
@@ -404,10 +407,7 @@ public class InterpreterGUI {
 			@Override
 			public void itemStateChanged(ItemEvent arg0) {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
-					schemeUtility.evaluator.mode = Mode.Regular;
-					stepForward.setEnabled(false);
-					run.setEnabled(true);
-					stepForward.setIcon(loadIcon("Play Blue Button.png"));
+					setEvaluatorMode(Mode.Regular);
 				}
 			}
 		});
@@ -416,11 +416,7 @@ public class InterpreterGUI {
 			@Override
 			public void itemStateChanged(ItemEvent arg0) {
 				if(arg0.getStateChange() == ItemEvent.SELECTED) {
-					schemeUtility.evaluator.mode = Mode.SingleStep;
-					stepForward.setIcon(loadIcon("Play Blue Button.png"));
-					stepForward.setText("Step");
-					stepForward.setEnabled(true);
-					run.setEnabled(false);
+					setEvaluatorMode(Mode.SingleStep);
 				}
 			}
 		});
@@ -452,7 +448,13 @@ public class InterpreterGUI {
 		});
 		
 		run.addActionListener(runMenuActionListener);
-		
+		resume.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				setEvaluatorMode(Mode.Regular);
+			}
+		});
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		recreateGlobalEnvironmentTab();
@@ -660,6 +662,23 @@ public class InterpreterGUI {
 	private void initializeHighlighters() {
 		for (String kw: SchemeUtility.keywords) {
 			highliters.add(new TextHighlighter(kw, new Color(220,220,220)));
+		}
+	}
+
+	private void setEvaluatorMode(Mode target) {
+		schemeUtility.evaluator.mode = target;
+		if (target == Mode.Regular) {
+			resume.setEnabled(false);
+			stepForward.setEnabled(false);
+			singleStepModeButton.setSelected(false);
+			regularModeButton.setSelected(true);
+			schemeUtility.evaluator.stepRequested = true;
+		} else if (target == Mode.SingleStep) {
+			resume.setEnabled(true);
+			stepForward.setEnabled(true);
+			singleStepModeButton.setSelected(true);
+			regularModeButton.setSelected(false);
+			schemeUtility.evaluator.stepRequested = false;
 		}
 	}
 
