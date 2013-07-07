@@ -78,6 +78,7 @@ import com.alee.laf.button.WebToggleButton;
 import com.alee.laf.label.WebLabel;
 import com.alee.laf.scroll.WebScrollPane;
 import com.alee.managers.tooltip.TooltipManager;
+import com.alee.managers.tooltip.TooltipWay;
 
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
@@ -463,6 +464,7 @@ public class InterpreterGUI {
 		TooltipManager.setTooltip(helpButton, "Info about everything");
 		TooltipManager.setTooltip(singleStepModeButton, "Awaits a step command for every outstanding instruction");
 		TooltipManager.setTooltip(regularModeButton, "Executes the script without interruption");
+		TooltipManager.setTooltip(editor, "Drop script file here!", TooltipWay.up);
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		recreateGlobalEnvironmentTab();
