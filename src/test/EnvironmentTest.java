@@ -26,7 +26,7 @@ public class EnvironmentTest {
 		Environment env = new Environment();
 		env.define("test", new SchemeExpression());
 		env.define("test2", new SchemeExpression());
-		System.out.println(env);
+		//System.out.println(env);
 		Assert.assertTrue(env.contains("test"));
 	}
 	@Test
@@ -58,17 +58,15 @@ public class EnvironmentTest {
 	public void simpleDefineEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeUtility su = SchemeUtility.getInstance();
 		SchemeExpression ex = su.interpret("(define a 10)");
-		SchemeExpression symbolList = su.interpret("(print a)");
 		su.resetEnvironment();
 	}
 	@Test
 	public void simpleSetEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(list (define a 10) (set! a 11) (print a))");
+		SchemeExpression ex = parser.parseAll("(list (define a 10) (set! a 11) (a))");
 		Environment root = new Environment();
 		SchemeExpression result = evaluator.evaluate(ex, root);
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertTrue(root.contains("a"));
-		System.out.println(root);
 	}
 	@Test
 	public void lambdaEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
@@ -110,7 +108,7 @@ public class EnvironmentTest {
 	}
 	@Test
 	public void complexEnvironmentLoops() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility.getInstance().interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print \"fertig\"))))");
+		SchemeUtility.getInstance().interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print count))))");
 		SchemeUtility.getInstance().interpret("(times 5)");
 		SchemeUtility.getInstance().resetEnvironment();
 	}
