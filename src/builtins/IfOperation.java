@@ -21,6 +21,7 @@ public class IfOperation extends BuiltInOperation {
 				throw new InvalidParameterCountException("if", params, 3, params.size());
 			}
 			
+			// TODO: Nicht klammern! Das hat sie auch gesagt. xxx
 			if (params.get(0) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				if (((SchemeList) evaluatedParam).size() == 0) {
