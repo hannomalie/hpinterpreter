@@ -25,7 +25,7 @@ public class IfOperation extends BuiltInOperation {
 			// TODO: Nicht klammern! Das hat sie auch gesagt. xxx
 			if (params.get(0) instanceof ParsedList) {
 			//if(true){ 
-				SchemeExpression evaluatedParam = su.evaluator.evalua(params.get(0), env);
+				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				if (((SchemeList) evaluatedParam).size() == 0) {
 					debug("if has a false - evaluates " + params.get(2));
 					if (params.get(2) instanceof ParsedList) {
