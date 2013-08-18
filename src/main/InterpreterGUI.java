@@ -156,7 +156,7 @@ public class InterpreterGUI {
 				@Override
 				public void run() {
 					try {
-						
+						parseMenuItem.doClick();
 						schemeUtility.interpret(getEditorText());
 
 						//schemeUtility.interpret(getEditorText());
@@ -167,10 +167,11 @@ public class InterpreterGUI {
 					} catch (IndexOutOfBoundsException e2) {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
+					} finally {
+						recreateGlobalEnvironmentTab();
+						recreateStackTab();
 					}
 
-					recreateGlobalEnvironmentTab();
-					recreateStackTab();
 					System.out.println("Interpreted successfully...");
 				}
 			}, "Test");

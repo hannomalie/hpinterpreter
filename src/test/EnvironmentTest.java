@@ -105,6 +105,14 @@ public class EnvironmentTest {
 		util.interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print count))))");
 		util.interpretAndReset("(times 5)");
 	}
+
+	@Test
+	public void tripleClosure() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		util.interpret("(define closure (lambda (a) (lambda (b) (lambda (c) (+ a b c)))))");
+		SchemeExpression evaluated = util.interpretAndReset("(((closure 5) 5) 5)");
+		Assert.assertTrue(evaluated instanceof SchemeInt);
+		Assert.assertEquals("15", evaluated.getValue());
+	}
 	
 
 	@Test

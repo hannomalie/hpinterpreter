@@ -36,6 +36,12 @@ public class ExpressionTest {
 		Assert.assertEquals("4", result.getValue());
 	}
 	@Test
+	public void beginEValuation() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = su.interpret("(begin (define a 1) (+ a 2))");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("3", result.getValue());
+	}
+	@Test
 	public void defineLambdaExpressionsParsing() throws SyntaxErrorException {
 		ParsedList defineList = parser.parseAll("(define add (lambda (num1 num2) (+ num1 num2)))");
 		

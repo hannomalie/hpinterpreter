@@ -52,6 +52,16 @@ public class LessThanOperation extends BuiltInOperation {
 				}
 				debug(first + " is not < " + second);
 				return SchemeExpression.FALSE();
+			} else if (SchemeList.class.equals(c)) {
+				SchemeList first = (SchemeList) paramsEvaluated.get(0);
+				SchemeList second = (SchemeList) paramsEvaluated.get(1);
+				
+				if (first.size() < second.size()) {
+					debug(first + " < " + second);
+					return SchemeExpression.TRUE();
+				}
+				debug(first + " is not < " + second);
+				return SchemeExpression.FALSE();
 			}
 			throw new InvalidDataTypeException("<", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getName());
 		}

@@ -22,9 +22,9 @@ public class RestOperation extends BuiltInOperation {
 				throw new InvalidParameterCountException("rest/tail/cdr", params, 2, params.size());
 			}
 			
-			if (params.get(0) instanceof ParsedList) {
+			//if (params.get(0) instanceof ParsedList) {
+			if (true) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
-				debug("rest returns " + ((ParsedList) evaluatedParam).rest());
 				debug("rest returns " + ((ParsedList) evaluatedParam).rest());
 				return ((ParsedList) evaluatedParam).rest();
 			}
