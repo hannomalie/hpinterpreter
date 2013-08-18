@@ -1,13 +1,11 @@
 package main;
 
-import static main.Util.*;
+import static main.Util.loadIcon;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.dnd.DnDConstants;
@@ -30,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.AbstractAction;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -43,12 +42,9 @@ import javax.swing.JTable;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
-import javax.swing.ToolTipManager;
 import javax.swing.border.LineBorder;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
@@ -70,14 +66,11 @@ import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
-import com.alee.extended.filechooser.WebFileDrop;
 import com.alee.extended.panel.WebButtonGroup;
 import com.alee.laf.WebLookAndFeel;
 import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
 import com.alee.laf.filechooser.WebFileChooser;
-import com.alee.laf.label.WebLabel;
-import com.alee.laf.scroll.WebScrollPane;
 import com.alee.managers.tooltip.TooltipManager;
 import com.alee.managers.tooltip.TooltipWay;
 
@@ -347,13 +340,13 @@ public class InterpreterGUI {
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
 	volatile JTable globalEnvironmentTable = new JTable();
-	PropertyChangeListener globalEnvironmentTablePropertyListener = new PropertyChangeListener() {
-		
-		@Override
-		public void propertyChange(PropertyChangeEvent evt) {
-			System.out.println(evt);
-		}
-	};
+//	PropertyChangeListener globalEnvironmentTablePropertyListener = new PropertyChangeListener() {
+//		
+//		@Override
+//		public void propertyChange(PropertyChangeEvent evt) {
+//			System.out.println(evt);
+//		}
+//	};
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 	volatile JTable stackTable = new JTable();
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
@@ -363,22 +356,17 @@ public class InterpreterGUI {
 	WebFileChooser fileChooser = new WebFileChooser("Open");
 	List<TextHighlighter> highliters = new ArrayList<>();
 	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, new Color(255,165, 0));
-//	PropertyChangeListener myTablePropertyChangeListener = new PropertyChangeListener() {
-//		
-//		@Override
-//		public void propertyChange(PropertyChangeEvent arg0) {
-//			if (arg0.getOldValue() != null) {
-//				JTable tree = (JTable) arg0.getSource();
-//				String newValue = (String) tree.getValueAt(tree.getSelectedRow(), tree.getSelectedColumn());
-//				String key = (String) tree.getValueAt(tree.getSelectedRow(), 0);
-//				try {
-//					schemeUtility.globalEnvironment.update(key, schemeUtility.interpret("(" + newValue + ")"));
-//				} catch (SymbolException | InvalidParameterCountException | ReservedKeyWordException e) {
-//					System.err.println("Sth. went wrong, don't try to be too nasty to the property grid.");
-//				}
-//			}
-//		}
-//	};
+	TableCellListener myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new AbstractAction() {
+		
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			TableCellListener tcl = (TableCellListener)e.getSource();
+	        System.out.println("Row   : " + tcl.getRow());
+	        System.out.println("Column: " + tcl.getColumn());
+	        System.out.println("Old   : " + tcl.getOldValue());
+	        System.out.println("New   : " + tcl.getNewValue());
+		}
+	});
 
 	SchemeUtility schemeUtility = SchemeUtility.getInstance();
 	
@@ -572,10 +560,25 @@ public class InterpreterGUI {
 		}
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
-		globalEnvironmentTable.addPropertyChangeListener(globalEnvironmentTablePropertyListener);
+//		globalEnvironmentTable.addPropertyChangeListener(globalEnvironmentTablePropertyListener);
+		
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
+		myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new AbstractAction() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				TableCellListener tcl = (TableCellListener)e.getSource();
+				System.out.println(tcl.getKey());
+				try {
+					schemeUtility.globalEnvironment.update(tcl.getKey(), schemeUtility.parse("(" + tcl.getNewValue().toString() + ")"));
+					schemeUtility.debug("The value was successfully updated from " + tcl.getOldValue() + " to " + tcl.getNewValue());
+				} catch (SymbolException e1) {
+					System.err.println("The given value cannot be applied! Ensure the value can be interpreted!");
+				}
+			}
+		});
 	}
 	
 	public void recreateStackTab() {
