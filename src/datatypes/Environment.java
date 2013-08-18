@@ -39,7 +39,7 @@ public class Environment {
 		if (env.containsKey(key)) {
 			env.put(key, value);
 			debug(key + " is updated up in" + env);
-		} else if (parent.contains(key)) {
+		} else if (parent != null && parent.contains(key)) {
 			parent.update(key, value);
 		} else {
 			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Update);

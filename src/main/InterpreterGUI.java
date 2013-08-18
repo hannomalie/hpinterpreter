@@ -99,10 +99,8 @@ public class InterpreterGUI {
 		
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
-			//fileChooser.showOpenDialog(mainFrame);
 			
 
-				//File file = fileChooser.getSelectedFile();
 			if (fileChooser.showOpenDialog(mainFrame) == WebFileChooser.APPROVE_OPTION )
             {
                 File file = fileChooser.getSelectedFile();
@@ -340,18 +338,10 @@ public class InterpreterGUI {
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
 	volatile JTable globalEnvironmentTable = new JTable();
-//	PropertyChangeListener globalEnvironmentTablePropertyListener = new PropertyChangeListener() {
-//		
-//		@Override
-//		public void propertyChange(PropertyChangeEvent evt) {
-//			System.out.println(evt);
-//		}
-//	};
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 	volatile JTable stackTable = new JTable();
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-	//JFileChooser fileChooser = new JFileChooser();
 	
 	WebFileChooser fileChooser = new WebFileChooser("Open");
 	List<TextHighlighter> highliters = new ArrayList<>();
@@ -560,7 +550,6 @@ public class InterpreterGUI {
 		}
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
-//		globalEnvironmentTable.addPropertyChangeListener(globalEnvironmentTablePropertyListener);
 		
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
