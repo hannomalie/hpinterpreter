@@ -7,6 +7,10 @@ import java.util.regex.Pattern;
 
 import javax.swing.JTree;
 
+import org.fife.ui.autocomplete.BasicCompletion;
+import org.fife.ui.autocomplete.CompletionProvider;
+import org.fife.ui.autocomplete.DefaultCompletionProvider;
+
 import datatypes.Environment;
 import datatypes.ParsedList;
 import datatypes.SchemeExpression;
@@ -17,6 +21,7 @@ import exceptions.SymbolException;
 
 public class SchemeUtility {
 
+	private InterpreterGUI gui = null;
 	private static SchemeUtility uniqInstance;
 	public static final String[] keywords = {"+", "-", "*", "//", "<=", ">=", "<", ">", "!=", "=", "max", "min", "list", "nil", "cons", "first", "head", "car",
 		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote", "begin", "and", "or"};
@@ -106,5 +111,12 @@ public class SchemeUtility {
 	
 	public BracketResult getCorrespondingBracket(String input, int startPos) {
 		return parser.findCorrespondingBracket(input, startPos);
+	}
+
+	public void addAutoCompletion(String key) {
+		if (evaluator.gui != null) {
+			DefaultCompletionProvider provider = evaluator.gui.getProvider();
+			provider.addCompletion(new BasicCompletion(provider, key));
+		}
 	}
 }

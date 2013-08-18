@@ -213,14 +213,14 @@ public class InterpreterGUI {
 	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
-	CompletionProvider provider = createCompletionProvider();
+	DefaultCompletionProvider provider = createCompletionProvider();
 	AutoCompletion ac = new AutoCompletion(provider);
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
 	CaretListener editorCaretListener = new CaretListener() {
 		
 		@Override
 		public void caretUpdate(CaretEvent arg0) {
-			
+
 			Highlighter highLiter = editor.getHighlighter();
 
 			highLiter.removeAllHighlights();
@@ -662,6 +662,10 @@ public class InterpreterGUI {
 
 	public boolean isDebug() {
 		return debugEnabled.getState();
+	}
+	
+	public DefaultCompletionProvider getProvider() {
+		return provider;
 	}
 	
 	private Document getDocument() {

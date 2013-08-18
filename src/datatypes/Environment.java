@@ -32,6 +32,7 @@ public class Environment {
 			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Define);
 		} else {
 			env.put(key, value);
+			SchemeUtility.getInstance().addAutoCompletion(key);
 		}
 	}
 
