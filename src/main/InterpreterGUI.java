@@ -16,8 +16,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -28,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.AbstractAction;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -43,14 +40,11 @@ import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.border.LineBorder;
-import javax.swing.event.CaretEvent;
-import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
-import javax.swing.text.Highlighter;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
@@ -60,7 +54,6 @@ import main.SchemeEvaluator.Mode;
 
 import org.fife.ui.autocomplete.AutoCompletion;
 import org.fife.ui.autocomplete.BasicCompletion;
-import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.DefaultCompletionProvider;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
@@ -150,8 +143,6 @@ public class InterpreterGUI {
 						parseMenuItem.doClick();
 						schemeUtility.interpret(getEditorText());
 
-						//schemeUtility.interpret(getEditorText());
-						
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 						System.err.println(e1.toString());
 						return;
@@ -210,74 +201,12 @@ public class InterpreterGUI {
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
 	WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
-	//JTextPane editor = new JTextPane();
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
 	DefaultCompletionProvider provider = createCompletionProvider();
 	AutoCompletion ac = new AutoCompletion(provider);
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
-	CaretListener editorCaretListener = new CaretListener() {
-		
-		@Override
-		public void caretUpdate(CaretEvent arg0) {
-
-			Highlighter highLiter = editor.getHighlighter();
-
-			highLiter.removeAllHighlights();
-			for (TextHighlighter h : highliters) {
-				try {
-					String content = getDocument().getText(0, getDocument().getLength());
-					int curr = 0;
-					while(curr < content.length()) {
-						String rest = content.substring(curr);
-						
-						if(rest.startsWith(h.pattern)) {
-							int from = curr;
-							int to = curr + h.pattern.length();
-							highLiter.addHighlight(from, to, h.highliter);
-						}
-						
-						curr++;
-					}
-				} catch (Exception e) {
-				}
-			}
-			
-			List<TextHighlighter> defineHighlighters = new ArrayList<>();
-			for (String key: schemeUtility.globalEnvironment.getEnv().keySet()) {
-				defineHighlighters.add(new TextHighlighter(key, new Color(176,226,255)));
-			}
-			for (TextHighlighter h : defineHighlighters) {
-				try {
-					String content = getDocument().getText(0, getDocument().getLength());
-					int curr = 0;
-					while(curr < content.length()) {
-						String rest = content.substring(curr);
-						
-						if(rest.startsWith(h.pattern)) {
-							int from = curr;
-							int to = curr + h.pattern.length();
-							highLiter.addHighlight(from, to, h.highliter);
-						}
-						
-						curr++;
-					}
-				} catch (Exception e) {
-				}
-			}
-			
-			try {
-				String content = getDocument().getText(0, getDocument().getLength());
-				BracketResult res = schemeUtility.getCorrespondingBracket(content, editor.getCaretPosition());
-
-				highLiter.addHighlight(res.first, res.first+1, bracketHighlighter.highliter);
-				highLiter.addHighlight(res.second, res.second+1, bracketHighlighter.highliter);
-			} catch (Exception e) {
-				// TODO: handle exception
-			}
-			
-		}
-	};
+	
 	DocumentListener editorDocumentListener = new DocumentListener() {
 		
 		@Override
@@ -346,20 +275,11 @@ public class InterpreterGUI {
 	WebFileChooser fileChooser = new WebFileChooser("Open");
 	List<TextHighlighter> highliters = new ArrayList<>();
 	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, new Color(255,165, 0));
-	TableCellListener myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new AbstractAction() {
-		
-		@Override
-		public void actionPerformed(ActionEvent e) {
-			TableCellListener tcl = (TableCellListener)e.getSource();
-	        System.out.println("Row   : " + tcl.getRow());
-	        System.out.println("Column: " + tcl.getColumn());
-	        System.out.println("Old   : " + tcl.getOldValue());
-	        System.out.println("New   : " + tcl.getNewValue());
-		}
-	});
+	TableCellListener myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new EditEnvironmentTableAction());
 
 	SchemeUtility schemeUtility = SchemeUtility.getInstance();
 	
+	@SuppressWarnings("serial")
 	public InterpreterGUI() {
 		schemeUtility.resetEnvironment();
 		schemeUtility.evaluator.gui = this;
@@ -465,7 +385,8 @@ public class InterpreterGUI {
 			public synchronized void drop(DropTargetDropEvent evt) {
 		        try {
 		            evt.acceptDrop(DnDConstants.ACTION_COPY);
-		            List<File> droppedFiles = (List<File>) evt.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
+		            @SuppressWarnings("unchecked")
+					List<File> droppedFiles = (List<File>) evt.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
 		            File file = droppedFiles.get(0);
 		            
 		            BufferedReader br;
@@ -482,8 +403,6 @@ public class InterpreterGUI {
 						editor.setText(script);
 						br.close();
 					} catch (IOException e) {
-						// TODO Auto-generated catch block
-//						e.printStackTrace();
 					}
 		            
 		        } catch (Exception ex) {
@@ -491,14 +410,9 @@ public class InterpreterGUI {
 		        }
 		    }
 		});
-		//TextLineNumber tln = new TextLineNumber(editor);
-		//editorPane.setRowHeaderView( tln );
 		editorPane.setPreferredSize(new Dimension(400, 400));
 		editorMainPane.add(editorPane);
-		//editor.addCaretListener(editorCaretListener);
 		getDocument().addDocumentListener(editorDocumentListener);
-		//editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, ActionEvent.CTRL_MASK), "autoCompletion");
-		//editor.getActionMap().put("autoCompletion", new AutoComplete(SchemeUtility.keywords, editor));
 		
 		consolePane.setPreferredSize(new Dimension(400, 200));
 		consolePane.setBorder(new LineBorder(Color.black, 1));
@@ -531,7 +445,7 @@ public class InterpreterGUI {
 	private DefaultCompletionProvider createCompletionProvider () {
 		DefaultCompletionProvider provider = new DefaultCompletionProvider();
 
-		for (String key: schemeUtility.keywords) {
+		for (String key: SchemeUtility.keywords) {
 		    provider.addCompletion(new BasicCompletion(provider, key));
 		}
     	return provider;
@@ -554,25 +468,12 @@ public class InterpreterGUI {
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
-		myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new AbstractAction() {
-			
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				TableCellListener tcl = (TableCellListener)e.getSource();
-				System.out.println(tcl.getKey());
-				try {
-					schemeUtility.globalEnvironment.update(tcl.getKey(), schemeUtility.parse("(" + tcl.getNewValue().toString() + ")"));
-					schemeUtility.debug("The value was successfully updated from " + tcl.getOldValue() + " to " + tcl.getNewValue());
-				} catch (SymbolException e1) {
-					System.err.println("The given value cannot be applied! Ensure the value can be interpreted!");
-				}
-			}
-		});
+		myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new EditEnvironmentTableAction());
 	}
 	
 	public void recreateStackTab() {
 		String[] columnNames = {"Number", "Entry"};
-		List stack = schemeUtility.evaluator.stack;
+		List<?> stack = schemeUtility.evaluator.stack;
 		String[][] values = new String[stack.size()][2];
 		
 		for (int i = 0; i < stack.size(); i++) {
@@ -676,12 +577,6 @@ public class InterpreterGUI {
 		return editor.getText();
 	}
 	
-	private void initializeHighlighters() {
-		for (String kw: SchemeUtility.keywords) {
-			highliters.add(new TextHighlighter(kw, new Color(220,220,220)));
-		}
-	}
-
 	private void setEvaluatorMode(Mode target) {
 		schemeUtility.evaluator.mode = target;
 		if (target == Mode.Regular) {
