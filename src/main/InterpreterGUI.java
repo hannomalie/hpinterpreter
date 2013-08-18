@@ -70,13 +70,12 @@ import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
-import com.alee.extended.filechooser.SelectionMode;
-import com.alee.extended.filechooser.WebFileChooser;
 import com.alee.extended.filechooser.WebFileDrop;
 import com.alee.extended.panel.WebButtonGroup;
 import com.alee.laf.WebLookAndFeel;
 import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
+import com.alee.laf.filechooser.WebFileChooser;
 import com.alee.laf.label.WebLabel;
 import com.alee.laf.scroll.WebScrollPane;
 import com.alee.managers.tooltip.TooltipManager;
@@ -108,11 +107,10 @@ public class InterpreterGUI {
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
 			//fileChooser.showOpenDialog(mainFrame);
-			fileChooser.showDialog(mainFrame);
 			
 
 				//File file = fileChooser.getSelectedFile();
-			if ( fileChooser.getResult() == com.alee.laf.StyleConstants.OK_OPTION )
+			if (fileChooser.showOpenDialog(mainFrame) == WebFileChooser.APPROVE_OPTION )
             {
                 File file = fileChooser.getSelectedFile();
 				BufferedReader br;
@@ -360,7 +358,8 @@ public class InterpreterGUI {
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	//JFileChooser fileChooser = new JFileChooser();
-	WebFileChooser fileChooser = new WebFileChooser(mainFrame, "Open");
+	
+	WebFileChooser fileChooser = new WebFileChooser("Open");
 	List<TextHighlighter> highliters = new ArrayList<>();
 	BracketHighlighter bracketHighlighter = new BracketHighlighter(null, new Color(255,165, 0));
 //	PropertyChangeListener myTablePropertyChangeListener = new PropertyChangeListener() {
@@ -396,7 +395,7 @@ public class InterpreterGUI {
 		mainPanel.setLayout(new BorderLayout(10,10));
 		mainPanel.add(menuBar, BorderLayout.PAGE_START);
 
-		//menuBar.add(fileMenu);
+		menuBar.add(fileMenu);
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
 		menuBar.add(run);
@@ -433,10 +432,10 @@ public class InterpreterGUI {
 				}
 			}
 		});
-		//fileMenu.add(fileOpenMenuItem);
+		fileMenu.add(fileOpenMenuItem);
 		fileOpenMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
 		fileOpenMenuItem.addActionListener(fileOpenMenuActionListener);
-		fileChooser.setSelectionMode ( SelectionMode.SINGLE_SELECTION );
+		fileChooser.setMultiSelectionEnabled(false);
 
 		codeMenu.add(parseMenuItem);
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
