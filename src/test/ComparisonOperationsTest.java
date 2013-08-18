@@ -104,4 +104,19 @@ public class ComparisonOperationsTest {
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("1", result.getValue());
 	}
+	@Test
+	public void identityEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		util.interpret("(define a 2)");
+		SchemeExpression result = util.interpret("(eq? a a)");
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(result, SchemeExpression.TRUE());
+	}
+	@Test
+	public void identityEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		util.interpret("(define a 2)");
+		util.interpret("(define b 2)");
+		SchemeExpression result = util.interpret("(eq? a b)");
+		Assert.assertTrue(result instanceof SchemeList);
+		Assert.assertEquals(result, SchemeExpression.FALSE());
+	}
 }

@@ -11,6 +11,7 @@ import builtins.BeginOperation;
 import builtins.ConsOperation;
 import builtins.DefineOperation;
 import builtins.DevideOperation;
+import builtins.EqualsIdentityOperation;
 import builtins.EqualsOperation;
 import builtins.FirstOperation;
 import builtins.GreaterThanEqualOperation;
@@ -123,8 +124,11 @@ public class SchemeEvaluator {
 			} else if (firstTokens.startsWith("!=")) {
 				return (new UnEqualsOperation(this)).process(rest, env);
 				
-			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal") || firstTokens.startsWith("eq?")) {
+			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal")) {
 				return (new EqualsOperation()).process(rest, env);
+				
+			}  else if (firstTokens.startsWith("eq?")) {
+				return (new EqualsIdentityOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("max")) {
 				return (new MaxOperation()).process(rest, env);
