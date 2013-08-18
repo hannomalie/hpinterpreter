@@ -8,13 +8,13 @@ import exceptions.SymbolException;
 @SuppressWarnings("serial")
 public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 
-	private SchemeList params = new SchemeList();
-	private SchemeExpression body = new SchemeList();
+	private ParsedList params = new ParsedList();
+	private SchemeExpression body = new ParsedList();
 	private Environment env = new Environment();
 	private SchemeUtility su = SchemeUtility.getInstance();
 	
 	public SchemeProcedure(SchemeExpression params, SchemeExpression body, Environment env) {
-		this.params = (SchemeList) params;
+		this.params = (ParsedList) params;
 		this.body =  body;
 		this.env = env;
 	}
@@ -24,18 +24,18 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 		return "procedure";
 	}
 
-	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+	public SchemeExpression process(ParsedList rest, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		
-		if (params.size() != this.params.size()) {
-			throw new InvalidParameterCountException(getPattern(), params, this.params.size(), params.size());
+		if (rest.size() != this.params.size()) {
+			throw new InvalidParameterCountException(getPattern(), rest, this.params.size(), rest.size());
 		} else {
-			for (int i = 0; i < params.size(); i++) {
+			for (int i = 0; i < rest.size(); i++) {
 				try {
-					this.env.define(this.params.get(i).getValue(), su.evaluate(params.get(i), env));
+					this.env.define(this.params.get(i).getValue(), su.evaluate(rest.get(i), env));
 				} catch (ReservedKeyWordException
 						| SymbolException e) {
 
-					this.env.update(this.params.get(i).getValue(), su.evaluate(params.get(i), env));
+					this.env.update(this.params.get(i).getValue(), su.evaluate(rest.get(i), env));
 				}
 			}
 		}

@@ -18,11 +18,11 @@ public class InvalidDataTypeException extends RuntimeException {
 
 	@Override
 	public String getMessage() {
-		return "LINE " +lineNumber+1 + " POS " + position + ": " + subject + " expected " + expected + " instead of " + given;
+		return "LINE " +(lineNumber+1) + " POS " + position + ": " + subject + " expected " + expected + " instead of " + given;
 	}
 	@Override
 	public String toString() {
-		return "LINE " +lineNumber+1 + " POS " + position + ": " + subject + " expected " + expected + " instead of " + given;
+		return "LINE " +(lineNumber+1) + " POS " + position + ": " + subject + " expected " + expected + " instead of " + given;
 	}
 	
 }

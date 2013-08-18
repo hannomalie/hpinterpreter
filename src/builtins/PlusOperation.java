@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -20,9 +21,9 @@ public class PlusOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		public SchemeExpression process(ParsedList rest, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 			List<SchemeExpression> paramsEvaluated = new ArrayList<>();
-			for (SchemeExpression schemeExpression : params) {
+			for (SchemeExpression schemeExpression : rest) {
 				paramsEvaluated.add(su.evaluate(schemeExpression, env));
 			}
 			
@@ -50,7 +51,7 @@ public class PlusOperation extends BuiltInOperation {
 				debug("plus gives " + result);
 				return new SchemeString(String.valueOf(result));
 			}
-			throw new InvalidDataTypeException("+", params.get(0).getLineNumber(), params.get(0).getPosition(), "int, float", c.getName());
+			throw new InvalidDataTypeException("+", rest.get(0).getLineNumber(), rest.get(0).getPosition(), "int, float", c.getName());
 		}
 
 }

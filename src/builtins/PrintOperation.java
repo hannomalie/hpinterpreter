@@ -1,6 +1,7 @@
 package builtins;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import datatypes.SchemeVoid;
@@ -14,7 +15,7 @@ public class PrintOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, ReservedKeyWordException {
+		public SchemeExpression process(ParsedList params, Environment env) throws InvalidParameterCountException, ReservedKeyWordException {
 			String output = "";
 			
 			try {

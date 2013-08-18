@@ -6,6 +6,7 @@ import main.SchemeUtility;
 import org.junit.Assert;
 import org.junit.Test;
 
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
@@ -22,10 +23,10 @@ public class ExpressionTest {
 
 	@Test
 	public void simpleParsing() throws SyntaxErrorException {
-		SchemeList result = parser.parseAll("(+ 1 1)");
+		ParsedList result = parser.parseAll("(+ 1 1)");
 		System.out.println(result);
-		Assert.assertTrue(result instanceof SchemeList);
-		Assert.assertTrue(result.first() instanceof SchemeList);
+		Assert.assertTrue(result instanceof ParsedList);
+		Assert.assertTrue(result.first() instanceof ParsedList);
 		Assert.assertEquals("+", result.first().getList().get(0).getValue());
 		System.out.println(result);
 	}
@@ -37,15 +38,15 @@ public class ExpressionTest {
 	}
 	@Test
 	public void defineLambdaExpressionsParsing() throws SyntaxErrorException {
-		SchemeList defineList = parser.parseAll("(define add (lambda (num1 num2) (+ num1 num2)))");
+		ParsedList defineList = parser.parseAll("(define add (lambda (num1 num2) (+ num1 num2)))");
 		
-		Assert.assertTrue(defineList instanceof SchemeList);
+		Assert.assertTrue(defineList instanceof ParsedList);
 		Assert.assertEquals("", defineList.getValue());
 		Assert.assertEquals("define", defineList.getList().get(0).getValue());
-		Assert.assertTrue(defineList.getList().get(2) instanceof SchemeList);
-		SchemeList lambdaList = (SchemeList) defineList.getList().get(2);
+		Assert.assertTrue(defineList.getList().get(2) instanceof ParsedList);
+		ParsedList lambdaList = (ParsedList) defineList.getList().get(2);
 		Assert.assertEquals("lambda", lambdaList.getList().get(0).getValue());
-		Assert.assertTrue(lambdaList.getList().get(1) instanceof SchemeList);
+		Assert.assertTrue(lambdaList.getList().get(1) instanceof ParsedList);
 
 		
 	}

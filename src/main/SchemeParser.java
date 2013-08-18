@@ -9,6 +9,7 @@ import java.util.regex.PatternSyntaxException;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.SyntaxErrorException;
@@ -48,9 +49,9 @@ public class SchemeParser {
 		}
 	}
 
-	public SchemeList parseAll(String input) {
+	public ParsedList parseAll(String input) {
 
-		SchemeList result = new SchemeList();
+		ParsedList result = new ParsedList();
 		try {
 			checkParanthesis(input);
 		
@@ -63,15 +64,14 @@ public class SchemeParser {
 			//parse(tokens, false, result);
 			parse(tokens, lineNumbers, positions, false, result);
 
-			return  (SchemeList) result.getList().get(0);
+			return  (ParsedList) result.getList().get(0);
 		} catch (SyntaxErrorException e) {
-			new SchemeList();
 			return SchemeExpression.TRUE();
 		}
 	}
 	
 	
-	private SchemeList parse(final List<String> tokens, final List<Integer> lineNumbers, List<Integer> positions, boolean inner, SchemeList currentList) throws SyntaxErrorException {
+	private ParsedList parse(final List<String> tokens, final List<Integer> lineNumbers, List<Integer> positions, boolean inner, ParsedList result) throws SyntaxErrorException {
 
         Integer currentLineNumber = lineNumbers.get(0);
         Integer currentPosition = positions.get(0);
@@ -83,13 +83,13 @@ public class SchemeParser {
             
             if ("(".equals(current)) {
             	
-                currentList.add(parse(tokens, lineNumbers, positions, true, new SchemeList()));
+                result.add(parse(tokens, lineNumbers, positions, true, new ParsedList()));
                 
             } else if (")".equals(current)) {
 
             	if( inner) {
             		
-            		return currentList;
+            		return result;
             		
             	} else {
             		
@@ -98,7 +98,7 @@ public class SchemeParser {
             	
             } else {
             	
-            	currentList.add(new SchemeExpression(current, currentLineNumber, currentPosition));
+            	result.add(new SchemeExpression(current, currentLineNumber, currentPosition));
             }
         }
         
@@ -106,7 +106,7 @@ public class SchemeParser {
             throw new SyntaxErrorException("Unmatched open parent", currentLineNumber, currentPosition);
         } else {
 
-            return currentList;
+            return result;
         }
 	}
 	
@@ -304,7 +304,7 @@ public class SchemeParser {
         return copy;
     }
 
-	public JTree convert(SchemeList input) {
+	public JTree convert(ParsedList input) {
 		
 		DefaultMutableTreeNode root = new DefaultMutableTreeNode("Root");
 		addAllChildren(input, root);
@@ -314,9 +314,9 @@ public class SchemeParser {
 		
 	}
 	
-	private void addAllChildren(SchemeList list, DefaultMutableTreeNode target) {
-		for (int i = 0; i < list.getList().size(); i++) {
-			SchemeExpression ex = list.getList().get(i);
+	private void addAllChildren(ParsedList input, DefaultMutableTreeNode target) {
+		for (int i = 0; i < input.getList().size(); i++) {
+			SchemeExpression ex = input.getList().get(i);
 			target.add(ex);
 			if (ex instanceof SchemeList) {
 				addAllChildren(((SchemeList) ex), ex);

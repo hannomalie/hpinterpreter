@@ -9,7 +9,7 @@ import exceptions.InvalidParameterCountException;
 
 
 @SuppressWarnings("serial")
-public class SchemeList extends SchemeExpression implements Iterable<SchemeExpression>{
+public class SchemeList extends ParsedList implements Iterable<SchemeExpression>{
 
 	private List<SchemeExpression> list;
 
@@ -107,5 +107,26 @@ public class SchemeList extends SchemeExpression implements Iterable<SchemeExpre
 		
 		return result;
 	}
+	
+	@Override
+	public boolean equals (Object object) {
+		if (object instanceof SchemeList) {
+			if (object == SchemeList.TRUE() && this.size() >= 1) {
+				return true;
+			} else if (this == SchemeExpression.TRUE() && ((SchemeList) object).size() >= 1) {
+				return true;
+			}
+
+			for (SchemeExpression ex : this.list) {
+				if (!ex.getValue().equals(this.getValue())) {
+					return false;
+				}
+			}
+			
+			return true;
+		}
+		return false;
+	}
+
 	
 }

@@ -1,6 +1,7 @@
 package builtins;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -14,7 +15,7 @@ public class IfOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		public SchemeExpression process(ParsedList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 
 			
 			if (params.size() != 3) {
@@ -22,14 +23,23 @@ public class IfOperation extends BuiltInOperation {
 			}
 			
 			// TODO: Nicht klammern! Das hat sie auch gesagt. xxx
-			if (params.get(0) instanceof SchemeList) {
-				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
+			if (params.get(0) instanceof ParsedList) {
+			//if(true){ 
+				SchemeExpression evaluatedParam = su.evaluator.evalua(params.get(0), env);
 				if (((SchemeList) evaluatedParam).size() == 0) {
 					debug("if has a false - evaluates " + params.get(2));
-					return su.evaluator.evaluate(params.get(2), env);
+					if (params.get(2) instanceof ParsedList) {
+						return su.evaluator.evaluate(params.get(2), env);	
+					} else {
+						return params.get(2);
+					}
 				} else {
 					debug("if has a true - evaluates " + params.get(1));
-					return su.evaluator.evaluate(params.get(1), env);
+					if (params.get(2) instanceof ParsedList) {
+						return su.evaluator.evaluate(params.get(1), env);
+					} else {
+						return params.get(1);
+					}
 				}
 			}
 			throw new InvalidDataTypeException("if", params.get(0).getLineNumber(), params.get(0).getPosition(), "true, false", params.get(0).getClass().getName());

@@ -1,6 +1,7 @@
 package builtins;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
@@ -15,14 +16,14 @@ public class LengthOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		public SchemeExpression process(ParsedList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 
 			
 			if (params.size() != 1) {
 				throw new InvalidParameterCountException("length", params, 1, params.size());
 			}
 			
-			if (params.get(0) instanceof SchemeList) {
+			if (su.evaluator.evaluate(params.get(0), env) instanceof SchemeList) {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				debug("length is " + String.valueOf(((SchemeList) evaluatedParam).size()));
 				return new SchemeInt(String.valueOf(((SchemeList) evaluatedParam).size()));

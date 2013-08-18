@@ -18,6 +18,8 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -80,6 +82,7 @@ import com.alee.laf.scroll.WebScrollPane;
 import com.alee.managers.tooltip.TooltipManager;
 import com.alee.managers.tooltip.TooltipWay;
 
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -138,7 +141,7 @@ public class InterpreterGUI {
 		
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
-	    	SchemeList result = new SchemeList();
+	    	ParsedList result = new SchemeList();
 	    	result = schemeUtility.parse(getEditorText());
 			JTree newAst = schemeUtility.convert(result);
 			ast.setModel(newAst.getModel());
@@ -345,6 +348,13 @@ public class InterpreterGUI {
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
 	volatile JTable globalEnvironmentTable = new JTable();
+	PropertyChangeListener globalEnvironmentTablePropertyListener = new PropertyChangeListener() {
+		
+		@Override
+		public void propertyChange(PropertyChangeEvent evt) {
+			System.out.println(evt);
+		}
+	};
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 	volatile JTable stackTable = new JTable();
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
@@ -562,6 +572,7 @@ public class InterpreterGUI {
 		}
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
+		globalEnvironmentTable.addPropertyChangeListener(globalEnvironmentTablePropertyListener);
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);

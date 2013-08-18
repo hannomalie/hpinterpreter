@@ -31,6 +31,7 @@ import builtins.RestOperation;
 import builtins.SetOperation;
 import builtins.UnEqualsOperation;
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -84,16 +85,16 @@ public class SchemeEvaluator {
 		
 		
 		
-		if (ex instanceof SchemeList) {
+		if (ex instanceof ParsedList && !(ex instanceof SchemeList)) {
 
-			SchemeList first = ((SchemeList) ex).first();
+			ParsedList first = ((ParsedList) ex).first();
 			String firstTokens = "";
 			try {
 				firstTokens = first.getList().get(0).getValue();
 			} catch (Exception e) {
 				return new SchemeList();
 			}
-			SchemeList rest = ((SchemeList) ex).rest();
+			ParsedList rest = ((ParsedList) ex).rest();
 
 			if (firstTokens.startsWith("+")) {
 				return (new PlusOperation()).process(rest, env);
@@ -122,7 +123,7 @@ public class SchemeEvaluator {
 			} else if (firstTokens.startsWith("!=")) {
 				return (new UnEqualsOperation(this)).process(rest, env);
 				
-			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal")) {
+			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal") || firstTokens.startsWith("eq?")) {
 				return (new EqualsOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("max")) {
@@ -180,8 +181,8 @@ public class SchemeEvaluator {
 				if (rest.size() != 3) {
 					throw new InvalidParameterCountException(ex.getValue(), ex, 3, rest.size());
 				} else {
-					SchemeList defines = (SchemeList) rest.get(0);
-					SchemeList values = (SchemeList) rest.get(1);
+					ParsedList defines = (ParsedList) rest.get(0);
+					ParsedList values = (ParsedList) rest.get(1);
 					
 					for (int i = 0; i < defines.size(); i++) {
 						env.define(defines.get(i).getValue(), evaluate(values.get(i), env));
@@ -194,7 +195,7 @@ public class SchemeEvaluator {
 				return new SchemeQuote(rest);
 				
 			} else if (firstTokens == "void") {
-				debug(token + " is void");
+				debug(firstTokens + " is void");
 				return SchemeList.NIL();
 			} else if (firstTokens.matches(_symbol)) {
 				debug(firstTokens + " is symbol and looked up");
@@ -203,9 +204,15 @@ public class SchemeEvaluator {
 					return evaluate(((SchemeProcedure) symbol).process(rest, env), env);
 				}
 				return evaluate(symbol, env);
-			} else {
+			} else if (firstTokens.matches(_float)) {
+				debug(firstTokens + " matches float, is list");
+				return new SchemeFloat(firstTokens, ex);
+			} else if (firstTokens.matches(_int)) {
+				debug(firstTokens + " matches int, is list");
+				return new SchemeInt(firstTokens, ex);
+			}  else {
 				SchemeExpression toEvaluate = evaluate(first.get(0), env);
-				
+
 				debug(toEvaluate + " should be evaluated");
 				if (toEvaluate instanceof SchemeProcedure) {
 					return ((SchemeProcedure) toEvaluate).process(rest, env);
@@ -219,7 +226,10 @@ public class SchemeEvaluator {
 		} else if (token.matches(_int)) {
 			debug(token + " matches int");
 			return new SchemeInt(token, ex);
-		} else if (token.matches(_string)) {
+		}  else if (token.startsWith("nil")) {
+			return SchemeList.NIL();
+		}	
+			else if (token.matches(_string)) {
 			debug(token + " matches string");
 			return new SchemeString(token, ex);
 		} else if (ex instanceof SchemeVoid || token == "void") {
@@ -228,6 +238,7 @@ public class SchemeEvaluator {
 		} else if (token.matches(_symbol)) {
 			debug(token + " matches symbol and looked up");
 			return evaluate(env.lookup(token, ex), env);
+			//return env.lookup(token, ex);
 		} else if (ex instanceof SchemeQuote) {
 			debug(token + " is quote");
 			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);

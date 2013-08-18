@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -14,7 +15,7 @@ import exceptions.SymbolException;
 public class ConsOperation extends BuiltInOperation {
 
 	@Override
-	public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+	public SchemeExpression process(ParsedList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		
 		List<SchemeExpression> paramsEvaluated = new ArrayList<>();
 		for (SchemeExpression schemeExpression : params) {

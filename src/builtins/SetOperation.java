@@ -2,6 +2,7 @@ package builtins;
 
 import main.SchemeEvaluator;
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import datatypes.SchemeSymbol;
@@ -17,7 +18,7 @@ public class SetOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws InvalidParameterCountException, SymbolException, ReservedKeyWordException {
+		public SchemeExpression process(ParsedList params, Environment env) throws InvalidParameterCountException, SymbolException, ReservedKeyWordException {
 			
 			if (params.size() != 2) {
 				throw new InvalidParameterCountException("set!", params, 2, params.size());

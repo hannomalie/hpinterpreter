@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import javax.swing.JTree;
 
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
@@ -41,7 +42,7 @@ public class SchemeUtility {
 	private SchemeUtility() {
 	}
 
-	public SchemeList parse(String input) {
+	public ParsedList parse(String input) {
 		String cleanedInput = clean(input);
 		return parser.parseAll(cleanedInput);
 	}
@@ -74,8 +75,8 @@ public class SchemeUtility {
 		return input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
 	}
 	
-	public JTree convert(SchemeList input) {
-		return parser.convert(input);
+	public JTree convert(ParsedList result) {
+		return parser.convert(result);
 	}
 
 	public void resetEnvironment() {

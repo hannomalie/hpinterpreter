@@ -4,6 +4,7 @@ import java.util.List;
 
 import main.SchemeUtility;
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -15,7 +16,7 @@ public abstract class BuiltInOperation {
 	
 	protected SchemeUtility su = SchemeUtility.getInstance();
 	
-	public abstract SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException;
+	public abstract SchemeExpression process(ParsedList params, Environment env) throws SymbolException, InvalidParameterCountException, ReservedKeyWordException;
 	
 	protected Class<? extends SchemeExpression> haveAllCommonDataType(List<SchemeExpression> results) {
 		Class<? extends SchemeExpression> c = results.get(0).getClass();

@@ -8,9 +8,13 @@ public class SchemeQuote extends SchemeSymbol {
 
 	public SchemeQuote(SchemeExpression schemeExpression) {
 		this.rest = schemeExpression;
-		String expressionString = "";
+		String expressionString = schemeExpression.getValue();
 		if (schemeExpression instanceof SchemeList) {
 			for (SchemeExpression toQuote : (SchemeList)schemeExpression) {
+				expressionString += toQuote.toString();
+			}
+		} else if (schemeExpression instanceof ParsedList) {
+			for (SchemeExpression toQuote : (ParsedList)schemeExpression) {
 				expressionString += toQuote.toString();
 			}
 		} else {

@@ -91,4 +91,24 @@ public class ListOperationsTest {
 		Assert.assertEquals(0, ((SchemeList) result).getList().size());
 	}
 
+	@Test
+	public void quickSortTestVonRaphael() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeUtility.getInstance().interpret("(define (append2 l1 l2) (if (eq? l1 nil) l2 (cons (first l1) (append2 (rest l1) l2))))");
+		SchemeUtility.getInstance().interpret("(define (append3 a b c) (append2 a (append2 b c)))");
+		SchemeUtility.getInstance().interpret("(define (myfilter pred list) (if (eq? list nil) nil (if (pred (first list)) (cons (first list) (myfilter pred (rest list))) (myfilter pred (rest list)))))");
+
+		String quicksortDefine = "(define (quicksort mylist) (begin (if (<= (length mylist) 1) mylist (let (pivot) ((first mylist)) " 
+				+ "(append3 (quicksort (myfilter (lambda (x) (< x pivot)) mylist)) (myfilter  (lambda (x) (eq? x pivot)) mylist) "
+				+ "(quicksort (myfilter  (lambda (x) (> x pivot)) mylist)))))))";
+		SchemeUtility.getInstance().interpret(quicksortDefine);
+		SchemeExpression result = SchemeUtility.getInstance().interpret("(quicksort (list 4 3 2 1))");
+		
+		SchemeList expected = new SchemeList();
+		expected.add(new SchemeInt("1"));
+		expected.add(new SchemeInt("2"));
+		expected.add(new SchemeInt("3"));
+		expected.add(new SchemeInt("4"));
+		Assert.assertEquals(expected, result);
+	}
+
 }

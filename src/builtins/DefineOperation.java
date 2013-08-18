@@ -2,6 +2,7 @@ package builtins;
 
 import main.SchemeEvaluator;
 import datatypes.Environment;
+import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import datatypes.SchemeProcedure;
@@ -19,7 +20,7 @@ public class DefineOperation extends BuiltInOperation {
 		}
 	
 		@Override
-		public SchemeExpression process(SchemeList params, Environment env) throws SymbolException, InvalidParameterCountException {
+		public SchemeExpression process(ParsedList params, Environment env) throws SymbolException, InvalidParameterCountException {
 			
 			if (params.size() != 2) {
 				throw new InvalidParameterCountException("define", params, 2, params.size());
@@ -39,11 +40,11 @@ public class DefineOperation extends BuiltInOperation {
 
 				return new SchemeVoid();
 				
-			} else if (params.size() == 2 && params.get(0) instanceof SchemeList && params.get(1) instanceof SchemeList) {
-				SchemeList definition = (SchemeList) params.get(0);
+			} else if (params.size() == 2 && params.get(0) instanceof ParsedList && params.get(1) instanceof ParsedList) {
+				ParsedList definition = (ParsedList) params.get(0);
 				String name = definition.get(0).getValue();
-				SchemeList lambdaParameters = definition.rest();
-				SchemeList lambdaBody = (SchemeList) params.get(1);
+				ParsedList lambdaParameters = definition.rest();
+				ParsedList lambdaBody = (ParsedList) params.get(1);
 				SchemeProcedure lambda = new SchemeProcedure(lambdaParameters, lambdaBody, new Environment(env));
 				try {
 					env.define(name, lambda);
