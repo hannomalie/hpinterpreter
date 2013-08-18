@@ -28,14 +28,16 @@ public class IfOperation extends BuiltInOperation {
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
 				if (((SchemeList) evaluatedParam).size() == 0) {
 					debug("if has a false - evaluates " + params.get(2));
-					if (params.get(2) instanceof ParsedList) {
+					//if (params.get(2) instanceof ParsedList) {
+					if (true) {
 						return su.evaluator.evaluate(params.get(2), env);	
 					} else {
 						return params.get(2);
 					}
 				} else {
 					debug("if has a true - evaluates " + params.get(1));
-					if (params.get(2) instanceof ParsedList) {
+					//if (params.get(2) instanceof ParsedList) {
+					if (true) {
 						return su.evaluator.evaluate(params.get(1), env);
 					} else {
 						return params.get(1);

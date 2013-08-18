@@ -18,13 +18,13 @@ import exceptions.SymbolException;
 
 public class ListOperationsTest {
 
-	SchemeParser parser = new SchemeParser();
-	SchemeEvaluator evaluator = new SchemeEvaluator();
+//	SchemeParser parser = new SchemeParser();
+//	SchemeEvaluator evaluator = new SchemeEvaluator();
+	SchemeUtility util = SchemeUtility.getInstance();
 	
 	@Test
 	public void buildList() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(list 4 2 2)");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(list 4 2 2)");
 		Assert.assertTrue(result instanceof SchemeList);
 		SchemeList numberList = ((SchemeList) result);
 		Assert.assertEquals(3, numberList.size());
@@ -34,8 +34,7 @@ public class ListOperationsTest {
 	
 	@Test
 	public void firstEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(first (list 4 2 2))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(first (list 4 2 2))");
 		Assert.assertTrue(result instanceof SchemeList);
 		SchemeList numberList = ((SchemeList) result);
 		Assert.assertTrue(numberList instanceof SchemeList);
@@ -46,8 +45,7 @@ public class ListOperationsTest {
 
 	@Test
 	public void restEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(rest (list 4 2 1))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(rest (list 4 2 1))");
 		Assert.assertTrue(result instanceof SchemeList);
 		SchemeList numberList = ((SchemeList) result);
 		Assert.assertTrue(numberList instanceof SchemeList);
@@ -59,29 +57,25 @@ public class ListOperationsTest {
 	}
 	@Test
 	public void lengthEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(length (list 4 2 1))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(length (list 4 2 1))");
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("3", result.getValue());
 	}
 	@Test
 	public void consEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(cons 4 (list 2 1))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(cons 4 (list 2 1))");
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(3, ((SchemeList) result).getList().size());
 	}
 	@Test
 	public void consEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(cons 4 (cons 2 (list 1)))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(cons 4 (cons 2 (list 1)))");
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(3, ((SchemeList) result).getList().size());
 	}
 	@Test
 	public void nilEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(cons 4 (cons 2 (nil)))");
-		SchemeExpression result = evaluator.evaluate(ex, new Environment());
+		SchemeExpression result = util.interpretAndReset("(cons 4 (cons 2 (nil)))");
 		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(2, ((SchemeList) result).getList().size());
 	}

@@ -20,15 +20,14 @@ public class ExpressionTest {
 
 	SchemeParser parser = new SchemeParser();
 	SchemeUtility su = SchemeUtility.getInstance();
+	SchemeUtility util = SchemeUtility.getInstance();
 
 	@Test
 	public void simpleParsing() throws SyntaxErrorException {
 		ParsedList result = parser.parseAll("(+ 1 1)");
-		System.out.println(result);
 		Assert.assertTrue(result instanceof ParsedList);
 		Assert.assertTrue(result.first() instanceof ParsedList);
 		Assert.assertEquals("+", result.first().getList().get(0).getValue());
-		System.out.println(result);
 	}
 	@Test
 	public void multipleExpressionsParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {

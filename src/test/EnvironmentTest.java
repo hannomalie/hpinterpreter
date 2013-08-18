@@ -18,6 +18,8 @@ import exceptions.SymbolException;
 
 public class EnvironmentTest {
 
+
+	SchemeUtility util = SchemeUtility.getInstance();
 	SchemeParser parser = new SchemeParser();
 	SchemeEvaluator evaluator = new SchemeEvaluator();
 
@@ -26,7 +28,6 @@ public class EnvironmentTest {
 		Environment env = new Environment();
 		env.define("test", new SchemeExpression());
 		env.define("test2", new SchemeExpression());
-		//System.out.println(env);
 		Assert.assertTrue(env.contains("test"));
 	}
 	@Test
@@ -39,12 +40,10 @@ public class EnvironmentTest {
 		Assert.assertNotSame(null, testEnv.lookup("test", ex));
 		Assert.assertEquals(ex, testEnv.lookup("test", ex));
 	}
-	@Test(expected=SymbolException.class)
-	public void alreadyDefined() throws SymbolException, ReservedKeyWordException, SymbolException {
-		Environment parentEnv = new Environment();
-		SchemeExpression ex = new SchemeExpression();
-		parentEnv.define("test", ex);
-		parentEnv.define("test", ex);
+	@Test
+	public void alreadyDefined() throws SymbolException, ReservedKeyWordException, SymbolException, InvalidParameterCountException {
+		util.interpret("(define a 10)");
+		util.interpretAndReset("(define a 20)");
 	}
 	@Test(expected=SymbolException.class)
 	public void notDefined() throws SymbolException, ReservedKeyWordException, SymbolException {
@@ -56,71 +55,64 @@ public class EnvironmentTest {
 
 	@Test
 	public void simpleDefineEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility su = SchemeUtility.getInstance();
-		SchemeExpression ex = su.interpret("(define a 10)");
-		su.resetEnvironment();
+		util.interpret("(define axxx 10)");
+		Assert.assertTrue(util.globalEnvironment.contains("axxx"));
+		util.resetEnvironment();
 	}
 	@Test
 	public void simpleSetEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = parser.parseAll("(list (define a 10) (set! a 11) (a))");
-		Environment root = new Environment();
-		SchemeExpression result = evaluator.evaluate(ex, root);
+		SchemeExpression result = util.interpret("(list (define a 10) (set! a 11) (a))");
 		Assert.assertTrue(result instanceof SchemeList);
-		Assert.assertTrue(root.contains("a"));
+		Assert.assertEquals("11", util.globalEnvironment.lookup("a", null).getValue());
+		util.resetEnvironment();
 	}
 	@Test
 	public void lambdaEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility su = SchemeUtility.getInstance();
-		SchemeExpression parsed = su.parse("(define test (lambda (num1 num2) (+ num1 num2)))");
-		SchemeExpression evaluated = su.evaluate(parsed);
+		SchemeExpression evaluated = util.interpret("(define test (lambda (num1 num2) (+ num1 num2)))");
 		Assert.assertTrue(evaluated instanceof SchemeVoid);
-		SchemeExpression resultOfAddition = su.interpret("(test 1 2)");
-		SchemeExpression resultOfAddition2 = su.interpret("(test 4.1 2.2)");
+		SchemeExpression resultOfAddition = util.interpret("(test 1 2)");
+		SchemeExpression resultOfAddition2 = util.interpret("(test 4.1 2.2)");
 		Assert.assertTrue(resultOfAddition instanceof SchemeInt);
 		Assert.assertEquals("3",  resultOfAddition.getValue());
 		Assert.assertEquals("6.3", resultOfAddition2.getValue());
-		su.resetEnvironment();
+		util.resetEnvironment();
 	}
 	@Test
 	public void lambdaShortSyntaxEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility su = SchemeUtility.getInstance();
-		SchemeExpression parsed = su.parse("(define (test num1 num2) (+ num1 num2))");
-		SchemeExpression evaluated = su.evaluate(parsed);
+		SchemeExpression evaluated = util.interpret("(define (test num1 num2) (+ num1 num2))");
 		Assert.assertTrue(evaluated instanceof SchemeVoid);
-		su.globalEnvironment.contains("test");
-		SchemeExpression resultOfAddition = su.interpret("(test 1 2)");
-		SchemeExpression resultOfAddition2 = su.interpret("(test 4.1 2.2)");
+		util.globalEnvironment.contains("test");
+		SchemeExpression resultOfAddition = util.interpret("(test 1 2)");
+		SchemeExpression resultOfAddition2 = util.interpret("(test 4.1 2.2)");
 		Assert.assertTrue(resultOfAddition instanceof SchemeInt);
 		Assert.assertEquals("3",  resultOfAddition.getValue());
 		Assert.assertEquals("6.3", resultOfAddition2.getValue());
-		su.resetEnvironment();
+		util.resetEnvironment();
 	}
 
 	@Test
 	public void letEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = SchemeUtility.getInstance().interpretAndReset("(let (x y z) (1 2 3) (* x y z))");
-		Assert.assertEquals("6", ex.getValue());
+		SchemeExpression evaluated = util.interpretAndReset("(let (x y z) (1 2 3) (* x y z))");
+		Assert.assertEquals("6", evaluated.getValue());
 	}
 	@Test
 	public void letEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression ex = SchemeUtility.getInstance().interpretAndReset("(let (x y z) ((+ 1 1) 3 4) (* (+ x x) y z))");
-		Assert.assertEquals("48", ex.getValue());
+		SchemeExpression evaluated = util.interpretAndReset("(let (x y z) ((+ 1 1) 3 4) (* (+ x x) y z))");
+		Assert.assertEquals("48", evaluated.getValue());
 	}
 	@Test
 	public void complexEnvironmentLoops() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility.getInstance().interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print count))))");
-		SchemeUtility.getInstance().interpret("(times 5)");
-		SchemeUtility.getInstance().resetEnvironment();
+		util.interpret("(define (times count) (if (!= count 0) ((times (- count 1))) ((print count))))");
+		util.interpretAndReset("(times 5)");
 	}
 	
 
 	@Test
 	public void setEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeUtility.getInstance().interpret("(define a 10)");
-		SchemeUtility.getInstance().interpret("(set! a 20)");
-		SchemeExpression a = SchemeUtility.getInstance().interpret("(a)");
+		util.interpret("(define a 10)");
+		util.interpret("(set! a 20)");
+		SchemeExpression a = util.interpret("(a)");
 		Assert.assertEquals("20", a.getValue());
-		SchemeUtility.getInstance().resetEnvironment();
+		util.resetEnvironment();
 	}
-	
 }
