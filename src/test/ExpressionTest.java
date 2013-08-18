@@ -3,7 +3,9 @@ package test;
 import main.SchemeParser;
 import main.SchemeUtility;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 
 import datatypes.ParsedList;
@@ -19,9 +21,14 @@ import exceptions.SyntaxErrorException;
 public class ExpressionTest {
 
 	SchemeParser parser = new SchemeParser();
-	SchemeUtility su = SchemeUtility.getInstance();
 	SchemeUtility util = SchemeUtility.getInstance();
 
+	@Before
+	@After
+	public void resetEnvironments() {
+		util.resetEnvironment();
+	}
+	
 	@Test
 	public void simpleParsing() throws SyntaxErrorException {
 		ParsedList result = parser.parseAll("(+ 1 1)");
@@ -31,13 +38,13 @@ public class ExpressionTest {
 	}
 	@Test
 	public void multipleExpressionsParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = su.interpret("(begin (+ 1 1) (+ 2 2))");
+		SchemeExpression result = util.interpret("(begin (+ 1 1) (+ 2 2))");
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("4", result.getValue());
 	}
 	@Test
 	public void beginEValuation() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = su.interpret("(begin (define a 1) (+ a 2))");
+		SchemeExpression result = util.interpret("(begin (define a 1) (+ a 2))");
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("3", result.getValue());
 	}
@@ -57,40 +64,40 @@ public class ExpressionTest {
 	}
 	@Test
 	public void complexParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = su.interpret("(+ 1 (+ 1 2))");
+		SchemeExpression result = util.interpret("(+ 1 (+ 1 2))");
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("4", result.getValue());
 	}
 
 	@Test
 	public void quoteEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote a)");
+		SchemeExpression result = util.interpretAndReset("(quote a)");
 		Assert.assertEquals("a", result.getValue());
 	}
 //	@Test
 //	public void quoteSyntacticSugarEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-//		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("'(a)");
+//		SchemeExpression result = util.interpretAndReset("'(a)");
 //		Assert.assertEquals("(a)", result.getValue());
 //	}
 	@Test
 	public void quoteWithBrackets() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(quote #(a b c))");
+		SchemeExpression result = util.interpretAndReset("(quote #(a b c))");
 		Assert.assertEquals("#(a b c)", result.getValue());
 	}
 	@Test
 	public void quoteWithBracketsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (+ 1 1)))");
+		SchemeExpression result = util.interpretAndReset("((quote (+ 1 1)))");
 		Assert.assertEquals("2", result.getValue());
 	}
 	@Test
 	public void manyQuotesEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("((quote (quote (quote (+ 1 1)))))");
+		SchemeExpression result = util.interpretAndReset("((quote (quote (quote (+ 1 1)))))");
 		Assert.assertEquals("2", result.getValue());
 	}
 	
 	@Test
 	public void beginEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-		SchemeExpression result = SchemeUtility.getInstance().interpretAndReset("(begin (define a 10) (define b 20) (set! b 5) (+ a b))");
+		SchemeExpression result = util.interpretAndReset("(begin (define a 10) (define b 20) (set! b 5) (+ a b))");
 		Assert.assertEquals("15", result.getValue());
 	}
 
