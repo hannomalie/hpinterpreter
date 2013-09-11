@@ -28,8 +28,9 @@ public class SchemeUtility {
 	public final SchemeParser parser = new SchemeParser();
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();
-	
+
 	private boolean isDebug = false;
+	private boolean implicitBeginWrapping = true;
 	
 
 	public static synchronized SchemeUtility getInstance() {
@@ -48,6 +49,9 @@ public class SchemeUtility {
 	}
 
 	public ParsedList parse(String input) {
+		if (input == null) {
+			input = "";
+		}
 		String cleanedInput = clean(input);
 		return parser.parseAll(cleanedInput);
 	}
@@ -77,7 +81,11 @@ public class SchemeUtility {
 	
 	private String clean(String input) {
 //		input = input.replaceAll("nil", "(list)");
-		return input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
+		input = input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
+		if (implicitBeginWrapping) {
+			input = "( begin " + input + " )";
+		}
+		return input;
 	}
 	
 	public JTree convert(ParsedList result) {
@@ -101,6 +109,14 @@ public class SchemeUtility {
 
 	public void setDebug(boolean isDebug) {
 		this.isDebug = isDebug;
+	}
+
+	public boolean isImplicitBeginWrapping() {
+		return implicitBeginWrapping;
+	}
+
+	public void setImplicitBeginWrapping(boolean implicitBeginWrapping) {
+		this.implicitBeginWrapping = implicitBeginWrapping;
 	}
 
 	public void debug(String string) {

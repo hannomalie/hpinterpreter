@@ -16,6 +16,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.Action;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -40,6 +42,8 @@ import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.border.LineBorder;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
@@ -63,6 +67,7 @@ import com.alee.extended.panel.WebButtonGroup;
 import com.alee.laf.WebLookAndFeel;
 import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
+import com.alee.laf.checkbox.WebCheckBox;
 import com.alee.laf.filechooser.WebFileChooser;
 import com.alee.managers.tooltip.TooltipManager;
 import com.alee.managers.tooltip.TooltipWay;
@@ -131,6 +136,7 @@ public class InterpreterGUI {
 		}
 	};
 	JMenuItem runMenuItem = new JMenuItem("Run");
+	JMenuItem runSelectionMenuItem = new JMenuItem("Run selected code");
 	ActionListener runMenuActionListener = new ActionListener() {
 		
 		@Override
@@ -142,6 +148,35 @@ public class InterpreterGUI {
 					try {
 						parseMenuItem.doClick();
 						schemeUtility.interpret(getEditorText());
+
+					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
+						System.err.println(e1.toString());
+						return;
+					} catch (IndexOutOfBoundsException e2) {
+						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
+						return;
+					} finally {
+						recreateGlobalEnvironmentTab();
+						recreateStackTab();
+					}
+
+					System.out.println("Interpreted successfully...");
+				}
+			}, "Test");
+			interpreterThread.start();
+		}
+	};
+	ActionListener runSelectionMenuActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			interpreterThread = new Thread(new Runnable() {
+				
+				@Override
+				public void run() {
+					try {
+						parseMenuItem.doClick();
+						schemeUtility.interpret(getSelectedEditorText());
 
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 						System.err.println(e1.toString());
@@ -195,10 +230,12 @@ public class InterpreterGUI {
 	};
 
 	WebButton run = new WebButton(loadIcon("Play Green Button.png"));
+	WebButton runSelection = new WebButton(loadIcon("Play Blue Button.png"));
 	WebButton resume = new WebButton(loadIcon("Play All.png"));
 	WebButton stepForward = new WebButton(loadIcon("Play.png"));
 	WebToggleButton singleStepModeButton = new WebToggleButton("Singlestep Mode");
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
+	WebCheckBox implicitBeginWrapping = new WebCheckBox("Implicit Begin-Wrapping",true);
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
 	WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	RSyntaxTextArea editor = new RSyntaxTextArea();
@@ -284,6 +321,10 @@ public class InterpreterGUI {
 		schemeUtility.resetEnvironment();
 		schemeUtility.evaluator.gui = this;
 		ac.install(editor);
+		editor.getPopupMenu().add(runSelectionMenuItem);
+		JMenuItem tempMenuItem = new JMenuItem("Run selected code");
+		tempMenuItem.addActionListener(runSelectionMenuActionListener);
+		editor.getPopupMenu().add(tempMenuItem);
 
 		//initializeHighlighters();
 		
@@ -298,11 +339,23 @@ public class InterpreterGUI {
 		menuBar.add(codeMenu);
 		menuBar.add(consoleMenu);
 		menuBar.add(run);
+		menuBar.add(runSelection);
 		menuBar.add(resume);
 		menuBar.add(stepForward);
 		stepForward.setEnabled(false);
 		resume.setEnabled(false);
 		menuBar.add(modeButtonGroup);
+		implicitBeginWrapping.addItemListener(new ItemListener() {
+
+		    public void itemStateChanged(ItemEvent e) {
+		    	if (e.getStateChange() == 1) {
+		    		schemeUtility.setImplicitBeginWrapping(true);
+		    	} else if (e.getStateChange() == 2) {
+		    		schemeUtility.setImplicitBeginWrapping(false);
+		    	}
+		    }
+		});
+		menuBar.add(implicitBeginWrapping);
 		helpButton.addActionListener(new ActionListener() {
 			
 			@Override
@@ -340,6 +393,7 @@ public class InterpreterGUI {
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
 		parseMenuItem.addActionListener(parseMenuItemActionListener);
 		codeMenu.add(runMenuItem);
+		codeMenu.add(runSelectionMenuItem);
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
 		runMenuItem.addActionListener(runMenuActionListener);
 		debugEnabled.addItemListener(debugItemListener);
@@ -359,6 +413,7 @@ public class InterpreterGUI {
 		});
 
 		run.addActionListener(runMenuActionListener);
+		runSelection.addActionListener(runSelectionMenuActionListener);
 		resume.addActionListener(new ActionListener() {
 			
 			@Override
@@ -367,6 +422,7 @@ public class InterpreterGUI {
 			}
 		});
 		TooltipManager.setTooltip(run, "Run");
+		TooltipManager.setTooltip(runSelection, "Run selected code");
 		TooltipManager.setTooltip(stepForward, "Step Forward");
 		TooltipManager.setTooltip(resume, "Resume");
 		TooltipManager.setTooltip(helpButton, "Info about everything");
@@ -572,9 +628,12 @@ public class InterpreterGUI {
 	private Document getDocument() {
 		return editor.getDocument();
 	}
-	
+
 	private String getEditorText() {
 		return editor.getText();
+	}
+	private String getSelectedEditorText() {
+		return editor.getSelectedText();
 	}
 	
 	private void setEvaluatorMode(Mode target) {
