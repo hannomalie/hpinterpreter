@@ -30,8 +30,6 @@ public class SchemeUtility {
 	public Environment globalEnvironment = new Environment();
 
 	private boolean isDebug = false;
-	private boolean implicitBeginWrapping = true;
-	
 
 	public static synchronized SchemeUtility getInstance() {
     if (uniqInstance == null) {
@@ -82,9 +80,7 @@ public class SchemeUtility {
 	private String clean(String input) {
 //		input = input.replaceAll("nil", "(list)");
 		input = input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
-		if (implicitBeginWrapping) {
-			input = "( begin " + input + " )";
-		}
+
 		return input;
 	}
 	
@@ -109,14 +105,6 @@ public class SchemeUtility {
 
 	public void setDebug(boolean isDebug) {
 		this.isDebug = isDebug;
-	}
-
-	public boolean isImplicitBeginWrapping() {
-		return implicitBeginWrapping;
-	}
-
-	public void setImplicitBeginWrapping(boolean implicitBeginWrapping) {
-		this.implicitBeginWrapping = implicitBeginWrapping;
 	}
 
 	public void debug(String string) {

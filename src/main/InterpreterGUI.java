@@ -16,7 +16,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
-import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.Action;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -42,10 +40,9 @@ import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.border.LineBorder;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.AbstractTableModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
@@ -156,8 +153,8 @@ public class InterpreterGUI {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
 					} finally {
-						recreateGlobalEnvironmentTab();
 						recreateStackTab();
+						recreateGlobalEnvironmentTab();
 					}
 
 					System.out.println("Interpreted successfully...");
@@ -303,9 +300,9 @@ public class InterpreterGUI {
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
-	volatile JTable globalEnvironmentTable = new JTable();
+	public volatile JTable globalEnvironmentTable = new JTable();
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
-	volatile JTable stackTable = new JTable();
+	volatile JTable stackTable = new JTable(new StackTableModel(this));
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 	
@@ -345,16 +342,6 @@ public class InterpreterGUI {
 		stepForward.setEnabled(false);
 		resume.setEnabled(false);
 		menuBar.add(modeButtonGroup);
-		implicitBeginWrapping.addItemListener(new ItemListener() {
-
-		    public void itemStateChanged(ItemEvent e) {
-		    	if (e.getStateChange() == 1) {
-		    		schemeUtility.setImplicitBeginWrapping(true);
-		    	} else if (e.getStateChange() == 2) {
-		    		schemeUtility.setImplicitBeginWrapping(false);
-		    	}
-		    }
-		});
 		menuBar.add(implicitBeginWrapping);
 		helpButton.addActionListener(new ActionListener() {
 			
@@ -431,9 +418,10 @@ public class InterpreterGUI {
 		TooltipManager.setTooltip(editor, "Drop script file here!", TooltipWay.up);
 		tabPane.addTab("AST", astPane);
 		tabPane.setPreferredSize(new Dimension(400, 400));
+		tabPane.addTab("Stack", stackPane);
+		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		recreateGlobalEnvironmentTab();
 		recreateStackTab();
-		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		editorPane.setBorder(new LineBorder(Color.black, 1));
 		editorPane.setFoldIndicatorEnabled(true);
 		editorMainPane.setPreferredSize(new Dimension(400, 400));
@@ -520,6 +508,7 @@ public class InterpreterGUI {
 		}
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
+		//globalEnvironmentTable.setModel(dataModel)
 		
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
@@ -528,19 +517,8 @@ public class InterpreterGUI {
 	}
 	
 	public void recreateStackTab() {
-		String[] columnNames = {"Number", "Entry"};
-		List<?> stack = schemeUtility.evaluator.stack;
-		String[][] values = new String[stack.size()][2];
-		
-		for (int i = 0; i < stack.size(); i++) {
-			values[i][0] = String.valueOf(i);
-			values[i][1] = stack.get(i).toString();
-		}
-		stackTable = new JTable(values, columnNames);
-		tabPane.remove(stackPane);
-		stackPane = new JScrollPane(stackTable);
-		tabPane.addTab("Stack", stackPane);
-		tabPane.setSelectedIndex(2);
+		stackTable.setModel(new StackTableModel(this));
+		tabPane.setSelectedComponent(globalEnvironmentPane);
 	}
 	
 	private void redirectSystemStreams() {
@@ -630,6 +608,9 @@ public class InterpreterGUI {
 	}
 
 	private String getEditorText() {
+		if (implicitBeginWrapping.isSelected()) {
+			return "( begin " + editor.getText() + " )";
+		}
 		return editor.getText();
 	}
 	private String getSelectedEditorText() {
