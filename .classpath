@@ -8,5 +8,6 @@
 	<classpathentry kind="lib" path="C:/workspace/hpinterpreter/rsyntaxtextarea.jar"/>
 	<classpathentry kind="lib" path="C:/workspace/hpinterpreter/autocomplete.jar"/>
 	<classpathentry kind="lib" path="C:/workspace/hpinterpreter/weblaf-1.15.jar"/>
+	<classpathentry kind="lib" path="C:/workspace/hpinterpreter/commons-lang3-3.1.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

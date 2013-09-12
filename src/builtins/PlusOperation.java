@@ -53,5 +53,4 @@ public class PlusOperation extends BuiltInOperation {
 			}
 			throw new InvalidDataTypeException("+", rest.get(0).getLineNumber(), rest.get(0).getPosition(), "int, float", c.getName());
 		}
-
 }
