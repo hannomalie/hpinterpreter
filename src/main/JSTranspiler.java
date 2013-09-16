@@ -5,11 +5,13 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 
+import datatypes.Environment;
 import datatypes.ParsedList;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
+import datatypes.SchemeProcedure;
 import datatypes.SchemeQuote;
 import datatypes.SchemeString;
 import datatypes.SchemeSymbol;
@@ -37,44 +39,44 @@ public class JSTranspiler {
 				return "";
 			}
 			ParsedList rest = ((ParsedList) ex).rest();
-			List<String> transpiledRest = new ArrayList();
+			List<String> transpiledRest = new ArrayList<String>();
 			
 			for (SchemeExpression schemeExpression : rest) {
 				transpiledRest.add(transpile(schemeExpression));
 			}
 			
 			if (firstTokens.startsWith("+")) {
-				return StringUtils.join(transpiledRest, "+");
+				return StringUtils.join(transpiledRest, " + ");
 				
 			} else if (firstTokens.startsWith("-")) {
-				return StringUtils.join(transpiledRest, "-");
+				return StringUtils.join(transpiledRest, " - ");
 				
 			} else if (firstTokens.startsWith("*")) {
-				return StringUtils.join(transpiledRest, "*");
+				return StringUtils.join(transpiledRest, " * ");
 				
 			} else if (firstTokens.startsWith("/")) {
-				return StringUtils.join(transpiledRest, "/");
+				return StringUtils.join(transpiledRest, " / ");
 				
 			} else if (firstTokens.startsWith("<=")) {
-				return "(" + transpiledRest.get(0) + "<=" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " <= " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith(">=")) {
-				return "(" + transpiledRest.get(0) + ">=" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " >= " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("<")) {
-				return "(" + transpiledRest.get(0) + "<" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " < " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith(">")) {
-				return "(" + transpiledRest.get(0) + ">" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " > " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("!=")) {
-				return "(" + transpiledRest.get(0) + "!=" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " != " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal")) {
-				return "(" + transpiledRest.get(0) + "==" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " == " + transpiledRest.get(1) + ")";
 				
 			}  else if (firstTokens.startsWith("eq?")) {
-				return "(" + transpiledRest.get(0) + "===" + transpiledRest.get(1) + ")";
+				return "(" + transpiledRest.get(0) + " === " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("max")) {
 				return "Math.max(" + StringUtils.join(transpiledRest, ",") + ")";
@@ -83,7 +85,7 @@ public class JSTranspiler {
 				return "Math.min(" + StringUtils.join(transpiledRest, ",") + ")";
 				
 			} else if (firstTokens.startsWith("list")) {
-				return "(" + StringUtils.join(transpiledRest, ",") + ")";
+				return "[" + StringUtils.join(transpiledRest, ", ") + "]";
 				
 			} else if (firstTokens.startsWith("begin")) {
 				return "begin";
@@ -92,58 +94,54 @@ public class JSTranspiler {
 				return "null";
 				
 			} else if (firstTokens.startsWith("cons")) {
-				return "(" + StringUtils.join(transpiledRest, ",") + ")";
+				return doCons(transpiledRest.get(0), StringUtils.join(transpiledRest.subList(1, transpiledRest.size()), ","));
 				
 			} else if (firstTokens.startsWith("first") || firstTokens.startsWith("head") || firstTokens.startsWith("car")) {
-				return "[" + StringUtils.join(transpiledRest, ",") + "].first()";
+				return transpiledRest.get(0) + "[0]";
 				
-			} else if (firstTokens.startsWith("transpiledRest") || firstTokens.startsWith("tail") || firstTokens.startsWith("cdr")) {
-				return "[" + StringUtils.join(transpiledRest, ",") + "].rest()";
+			} else if (firstTokens.startsWith("rest") || firstTokens.startsWith("tail") || firstTokens.startsWith("cdr")) {
+				return transpiledRest.get(0) + ".slice(1, " + (((ParsedList)rest.get(0)).size() - 1)  + ")";
 				
 			} else if (firstTokens.startsWith("length")) {
-				return "[" + StringUtils.join(transpiledRest, ",") + "].length()";
+				return transpiledRest.get(0) + ".length";
 				
 			} else if (firstTokens.startsWith("if")) {
-				return "";
+				return "if (" + transpiledRest.get(0) + ") { " + transpiledRest.get(1) + " } else { " + transpiledRest.get(2) + " }";
 				
 			} else if (firstTokens.startsWith("and")) {
-				return "";
+				return "(" + transpiledRest.get(0) + " && " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("or")) {
-				return "";
+				return "(" + transpiledRest.get(0) + " || " + transpiledRest.get(1) + ")";
 				
 			} else if (firstTokens.startsWith("define")) {
-				return transpiledRest.get(0) + "=" + transpiledRest.get(1) + ";";
+				return "var " + transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
 				
 			} else if (firstTokens.startsWith("print")) {
-				return "";
+				return "print(" + transpiledRest + ")";
 				
 			} else if (firstTokens.startsWith("set!")) {
-				return "";
+				return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
 				
 			} else if (firstTokens.startsWith("lambda")) {
-				return "";
+				String lambdaParams = transpiledRest.get(0);
+				String lambdaBody = transpiledRest.get(1);
+				return "function(" + lambdaParams + ") { return " + lambdaBody + " }";
 				
 			} else if (firstTokens.startsWith("let")) {
-				if (transpiledRest.size() != 3) {
-				} else {
-					
+				if (transpiledRest.size() != 2) {
 					return "";
+				} else {
+					return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
 				}
 				
 			} else if (firstTokens.startsWith("quote")) {
-				return "";
-				
-			} else if (firstTokens == "void") {
-				return "";
-			} else if (firstTokens.matches(_symbol)) {
-				return "";
-			} else if (firstTokens.matches(_float)) {
-				return "";
-			} else if (firstTokens.matches(_int)) {
-				return "";
-			}  else {
-				return "";
+				return firstTokens;
+			} else {
+				List<String> symbols = new ArrayList<>();
+				symbols.add(firstTokens);
+				symbols.addAll(transpiledRest);
+				return StringUtils.join(symbols, ", ");
 			}
 			
 		} else if (token.matches(_float)) {
@@ -153,8 +151,8 @@ public class JSTranspiler {
 		}  else if (token.startsWith("nil")) {
 			return "null";
 		}	
-			else if (token.matches(_string)) {
-				return token;
+		else if (token.matches(_string)) {
+			return token;
 		} else if (ex instanceof SchemeVoid || token == "void") {
 			return token;
 		} else if (token.matches(_symbol)) {
@@ -163,5 +161,13 @@ public class JSTranspiler {
 			return token;
 		}
 		return token;
+	}
+	
+	private String doCons(String firstElem, String array) {
+		String result = array.substring(0,1);
+		result += firstElem + ", " + array.substring(1);
+		
+		return result;
+		
 	}
 }
