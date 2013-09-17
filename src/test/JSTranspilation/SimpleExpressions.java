@@ -21,17 +21,6 @@ public class SimpleExpressions {
 	SchemeParser p = new SchemeParser();
 
 	@Test
-	public void testSimpleAddition() {
-		ParsedList ast = p.parseAll("(+ 1 1)");
-		String jsResult = "";
-		try {
-			jsResult = t.transpile(ast);
-		} catch (InvalidParameterCountException e) {
-			e.printStackTrace();
-		}
-		Assert.assertEquals("1 + 1", jsResult);
-	}
-	@Test
 	public void testSimpleDefine() {
 		ParsedList ast = p.parseAll("(define x 1)");
 		String jsResult = "";
@@ -40,95 +29,79 @@ public class SimpleExpressions {
 		} catch (InvalidParameterCountException e) {
 			e.printStackTrace();
 		}
-		Assert.assertEquals("var x = 1;", jsResult);
+		Assert.assertEquals("var x = 1;\n", jsResult);
 	}
 	@Test
 	public void testComplex() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(define x (+ 1 1))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var x = 1 + 1;", jsResult);
+		Assert.assertEquals("var x = 1 + 1;\n", jsResult);
+	}
+	@Test
+	public void testReturn() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(return x)");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("return x\n", jsResult);
 	}
 
 	@Test
-	public void testList() throws InvalidParameterCountException {
-		ParsedList ast = p.parseAll("(list 1 2 3 4)");
+	public void testBegin() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(begin (define x 10) (define y 20))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("[1, 2, 3, 4]", jsResult);
+		Assert.assertEquals("var x = 10;\n\nvar y = 20;\n\n", jsResult);
 	}
 	@Test
 	public void testListDefine() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(define x (list 1 2 3 4))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var x = [1, 2, 3, 4];", jsResult);
-	}
-	@Test
-	public void testConditional() throws InvalidParameterCountException {
-		ParsedList ast = p.parseAll("(if (< 1 0) (define x 10) (define x 20))");
-		String jsResult = "";
-		jsResult = t.transpile(ast);
-		Assert.assertEquals("if ((1 < 0)) { var x = 10; } else { var x = 20; }", jsResult);
+		Assert.assertEquals("var x = [1, 2, 3, 4];\n", jsResult);
 	}
 	@Test
 	public void testLambda() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(lambda (x y) (+ x y))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("function(x, y) { return x + y }", jsResult);
+		Assert.assertEquals("function(x, y) {\nreturn x + y\n}", jsResult);
 	}
 	@Test
 	public void testLambdaDefine() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(define bla (lambda (x y) (+ x y)))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var bla = function(x, y) { return x + y };", jsResult);
+		Assert.assertEquals("var bla = function(x, y) {\nreturn x + y\n};\n", jsResult);
+	}
+	@Test
+	public void testLambdaShortDefine() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(define (bla x y) (return (+ x y)))");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("var bla = function(x, y) {\nreturn x + y\n\n};\n", jsResult);
+	}
+	@Test
+	public void testLambdaShortWithBeginDefine() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(define (bla x y) (begin (- 2 1) (+ x y)))");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("var bla = function(x, y) {\n2 - 1\nx + y\n\n};\n", jsResult);
 	}
 	@Test
 	public void testLet() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(let (bla) (10))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("bla = 10;", jsResult);
+		Assert.assertEquals("bla = 10;\n", jsResult);
 	}
 	@Test
-	public void testCons() throws InvalidParameterCountException {
-		ParsedList ast = p.parseAll("(cons (1) (list 2 3 4 10))");
+	public void testSet() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(set! (bla) (10))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("[1, 2, 3, 4, 10]", jsResult);
+		Assert.assertEquals("bla = 10;\n", jsResult);
 	}
-	@Test
-	public void testFirst() throws InvalidParameterCountException {
-		ParsedList ast = p.parseAll("(first (list 2 3 4 10))");
-		String jsResult = "";
-		jsResult = t.transpile(ast);
-		Assert.assertEquals("[2, 3, 4, 10][0]", jsResult);
-	}
-	@Test
-	public void testLength() throws InvalidParameterCountException, ScriptException, NoSuchMethodException {
-		ParsedList ast = p.parseAll("(define (x) (length (list 2 3 4 10)))");
-		String jsResult = "";
-		jsResult = t.transpile(ast);
-		Assert.assertEquals("var x = [2, 3, 4, 10].length;", jsResult);
-		ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript");
-		
-		engine.eval(jsResult);
-		
-		Object obj = engine.get("x");
-		Assert.assertEquals("4.0", obj.toString());
-	}
-
-	@Test
-	public void testRest() throws InvalidParameterCountException, ScriptException, NoSuchMethodException {
-		ParsedList ast = p.parseAll("(rest (list 2 3 4 10))");
-		String jsResult = "";
-		jsResult = t.transpile(ast);
-		Assert.assertEquals("[2, 3, 4, 10].slice(1, 4)", jsResult);
-	}
-	
-	
 	@Test
 	public void testJSExecution() throws InvalidParameterCountException, ScriptException, NoSuchMethodException {
         ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript");

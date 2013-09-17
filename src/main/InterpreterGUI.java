@@ -36,6 +36,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
@@ -130,6 +131,24 @@ public class InterpreterGUI {
 			JTree newAst = schemeUtility.convert(result);
 			ast.setModel(newAst.getModel());
 			expandAll(ast);
+		}
+	};
+	JMenuItem transpileMenuItem = new JMenuItem("Compile to JavaScript");
+	ActionListener transpileMenuItemActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+	    	ParsedList result = new SchemeList();
+	    	result = schemeUtility.parse(getEditorText());
+			JTree newAst = schemeUtility.convert(result);
+			ast.setModel(newAst.getModel());
+			expandAll(ast);
+			JSTranspiler transpiler = new JSTranspiler();
+			try {
+				javaScriptEditor.setText(transpiler.transpile(result));
+			} catch (InvalidParameterCountException e) {
+				e.printStackTrace();
+			}
 		}
 	};
 	JMenuItem runMenuItem = new JMenuItem("Run");
@@ -237,6 +256,8 @@ public class InterpreterGUI {
 	WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
+	RSyntaxTextArea javaScriptEditor = new RSyntaxTextArea();
+	RTextScrollPane javaScriptEditorPane = new RTextScrollPane(javaScriptEditor);
 	DefaultCompletionProvider provider = createCompletionProvider();
 	AutoCompletion ac = new AutoCompletion(provider);
 	JPanel editorMainPane = new JPanel(new GridLayout(1, 0, 10, 10));
@@ -300,6 +321,7 @@ public class InterpreterGUI {
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
+	volatile JTabbedPane editorTabPane = new JTabbedPane();
 	public volatile JTable globalEnvironmentTable = new JTable();
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 	volatile JTable stackTable = new JTable(new StackTableModel(this));
@@ -379,6 +401,8 @@ public class InterpreterGUI {
 		codeMenu.add(parseMenuItem);
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
 		parseMenuItem.addActionListener(parseMenuItemActionListener);
+		codeMenu.add(transpileMenuItem);
+		transpileMenuItem.addActionListener(transpileMenuItemActionListener);
 		codeMenu.add(runMenuItem);
 		codeMenu.add(runSelectionMenuItem);
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
@@ -455,7 +479,9 @@ public class InterpreterGUI {
 		    }
 		});
 		editorPane.setPreferredSize(new Dimension(400, 400));
-		editorMainPane.add(editorPane);
+		editorTabPane.addTab("Editor", editorPane);
+		editorTabPane.addTab("JavaScript",javaScriptEditorPane);
+		editorMainPane.add(editorTabPane);
 		getDocument().addDocumentListener(editorDocumentListener);
 		
 		consolePane.setPreferredSize(new Dimension(400, 200));

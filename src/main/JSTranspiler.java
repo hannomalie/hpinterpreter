@@ -58,25 +58,25 @@ public class JSTranspiler {
 				return StringUtils.join(transpiledRest, " / ");
 				
 			} else if (firstTokens.startsWith("<=")) {
-				return "(" + transpiledRest.get(0) + " <= " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " <= " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith(">=")) {
-				return "(" + transpiledRest.get(0) + " >= " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " >= " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("<")) {
-				return "(" + transpiledRest.get(0) + " < " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " < " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith(">")) {
-				return "(" + transpiledRest.get(0) + " > " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " > " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("!=")) {
-				return "(" + transpiledRest.get(0) + " != " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " != " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("=") || firstTokens.startsWith("equal")) {
-				return "(" + transpiledRest.get(0) + " == " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " == " + transpiledRest.get(1);
 				
 			}  else if (firstTokens.startsWith("eq?")) {
-				return "(" + transpiledRest.get(0) + " === " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " === " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("max")) {
 				return "Math.max(" + StringUtils.join(transpiledRest, ",") + ")";
@@ -88,10 +88,13 @@ public class JSTranspiler {
 				return "[" + StringUtils.join(transpiledRest, ", ") + "]";
 				
 			} else if (firstTokens.startsWith("begin")) {
-				return "begin";
+				return doBegin(transpiledRest);
 				
 			} else if (firstTokens.startsWith("nil")) {
 				return "null";
+				
+			} else if (firstTokens.startsWith("return")) {
+				return "return " + StringUtils.join(transpiledRest, ",") + "\n";
 				
 			} else if (firstTokens.startsWith("cons")) {
 				return doCons(transpiledRest.get(0), StringUtils.join(transpiledRest.subList(1, transpiledRest.size()), ","));
@@ -100,39 +103,39 @@ public class JSTranspiler {
 				return transpiledRest.get(0) + "[0]";
 				
 			} else if (firstTokens.startsWith("rest") || firstTokens.startsWith("tail") || firstTokens.startsWith("cdr")) {
-				return transpiledRest.get(0) + ".slice(1, " + (((ParsedList)rest.get(0)).size() - 1)  + ")";
+				return transpiledRest.get(0) + ".slice(1, " + transpiledRest.get(0)  + ".length - 1)";
 				
 			} else if (firstTokens.startsWith("length")) {
 				return transpiledRest.get(0) + ".length";
 				
 			} else if (firstTokens.startsWith("if")) {
-				return "if (" + transpiledRest.get(0) + ") { " + transpiledRest.get(1) + " } else { " + transpiledRest.get(2) + " }";
+				return "if (" + transpiledRest.get(0) + ") {\n" + transpiledRest.get(1) + "\n} else {\n" + transpiledRest.get(2) + "\n}";
 				
 			} else if (firstTokens.startsWith("and")) {
-				return "(" + transpiledRest.get(0) + " && " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " && " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("or")) {
-				return "(" + transpiledRest.get(0) + " || " + transpiledRest.get(1) + ")";
+				return transpiledRest.get(0) + " || " + transpiledRest.get(1);
 				
 			} else if (firstTokens.startsWith("define")) {
-				return "var " + transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
+				return doDefine(rest, transpiledRest);
 				
 			} else if (firstTokens.startsWith("print")) {
-				return "print(" + transpiledRest + ")";
+				return "print(" + transpiledRest + ")\n";
 				
 			} else if (firstTokens.startsWith("set!")) {
-				return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
+				return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
 				
 			} else if (firstTokens.startsWith("lambda")) {
 				String lambdaParams = transpiledRest.get(0);
 				String lambdaBody = transpiledRest.get(1);
-				return "function(" + lambdaParams + ") { return " + lambdaBody + " }";
+				return "function(" + lambdaParams + ") {\nreturn " + lambdaBody + "\n}";
 				
 			} else if (firstTokens.startsWith("let")) {
 				if (transpiledRest.size() != 2) {
 					return "";
 				} else {
-					return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";";
+					return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
 				}
 				
 			} else if (firstTokens.startsWith("quote")) {
@@ -168,6 +171,27 @@ public class JSTranspiler {
 		result += firstElem + ", " + array.substring(1);
 		
 		return result;
-		
+	}
+
+	private String doBegin(List<String> params) {
+		String result = StringUtils.join(params, "\n");
+//		String result = "{ " + StringUtils.join(params, "}; ");
+		return result + "\n";
+	}
+	private String doDefine(ParsedList params, List<String> transpiledRest) {
+		try {
+			if (params.get(0) instanceof ParsedList && ((ParsedList) params.get(0)).size() > 1) {
+				ParsedList lambdaAndParams = (ParsedList) params.get(0);
+				ParsedList lambdaBody = (ParsedList) params.get(1);
+				String lambdaBodyString = transpile(lambdaBody);
+				List<SchemeExpression> lambdaParams = lambdaAndParams.getList().subList(1, lambdaAndParams.size());
+				return "var " + lambdaAndParams.get(0) + " = function(" + StringUtils.join(lambdaParams, ", ") + ") {\n" + lambdaBodyString + "\n};\n";
+			} else {
+				return "var " + transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
+			}
+		} catch (InvalidParameterCountException e) {
+			e.printStackTrace();
+		}
+		return "";
 	}
 }
