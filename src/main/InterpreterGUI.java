@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.script.ScriptEngine;
+import javax.script.ScriptEngineManager;
+import javax.script.ScriptException;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -51,6 +54,7 @@ import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.tools.JavaCompiler;
 
 import main.SchemeEvaluator.Mode;
 
@@ -147,6 +151,30 @@ public class InterpreterGUI {
 			try {
 				javaScriptEditor.setText(transpiler.transpile(result));
 			} catch (InvalidParameterCountException e) {
+				e.printStackTrace();
+			}
+		}
+	};
+	JMenuItem runJavaScriptMenuItem = new JMenuItem("Run JavaScript");
+	ActionListener runJavaScriptMenuItemActionListener = new ActionListener() {
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+	    	ParsedList result = new SchemeList();
+	    	result = schemeUtility.parse(getEditorText());
+			JTree newAst = schemeUtility.convert(result);
+			ast.setModel(newAst.getModel());
+			expandAll(ast);
+			JSTranspiler transpiler = new JSTranspiler();
+			try {
+				javaScriptEditor.setText(transpiler.transpile(result));
+			} catch (InvalidParameterCountException e) {
+				e.printStackTrace();
+			}
+			ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript");
+			try {
+				engine.eval(javaScriptEditor.getText());
+			} catch (ScriptException e) {
 				e.printStackTrace();
 			}
 		}
@@ -403,6 +431,8 @@ public class InterpreterGUI {
 		parseMenuItem.addActionListener(parseMenuItemActionListener);
 		codeMenu.add(transpileMenuItem);
 		transpileMenuItem.addActionListener(transpileMenuItemActionListener);
+		codeMenu.add(runJavaScriptMenuItem);
+		runJavaScriptMenuItem.addActionListener(runJavaScriptMenuItemActionListener);
 		codeMenu.add(runMenuItem);
 		codeMenu.add(runSelectionMenuItem);
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
@@ -497,7 +527,10 @@ public class InterpreterGUI {
 		editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_LISP);
 		editor.setCodeFoldingEnabled(true);
 		editor.setAntiAliasingEnabled(true);
-	      
+		
+		javaScriptEditor.setFont(new Font("Courier New", currFont.getStyle(), currFont.getSize()));
+		javaScriptEditor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
+
 		astPane.setPreferredSize(new Dimension(200, 400));
 		astPane.setBorder(new LineBorder(Color.black, 1));
 		

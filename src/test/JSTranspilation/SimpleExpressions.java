@@ -39,6 +39,20 @@ public class SimpleExpressions {
 		Assert.assertEquals("var x = 1 + 1;\n", jsResult);
 	}
 	@Test
+	public void testString() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(\"test\")");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("\"test\"", jsResult);
+	}
+	@Test
+	public void testStringFunction() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(define (foo x y)(\"test\"))");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("var foo = function(x, y) {\n\"test\"\n};\n", jsResult);
+	}
+	@Test
 	public void testReturn() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(return x)");
 		String jsResult = "";

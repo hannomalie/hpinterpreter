@@ -121,7 +121,7 @@ public class JSTranspiler {
 				return doDefine(rest, transpiledRest);
 				
 			} else if (firstTokens.startsWith("print")) {
-				return "print(" + transpiledRest + ")\n";
+				return "print(" + StringUtils.join(transpiledRest, ", ") + ")\n";
 				
 			} else if (firstTokens.startsWith("set!")) {
 				return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
