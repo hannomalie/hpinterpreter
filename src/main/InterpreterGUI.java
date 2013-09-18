@@ -160,17 +160,6 @@ public class InterpreterGUI {
 		
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
-	    	ParsedList result = new SchemeList();
-	    	result = schemeUtility.parse(getEditorText());
-			JTree newAst = schemeUtility.convert(result);
-			ast.setModel(newAst.getModel());
-			expandAll(ast);
-			JSTranspiler transpiler = new JSTranspiler();
-			try {
-				javaScriptEditor.setText(transpiler.transpile(result));
-			} catch (InvalidParameterCountException e) {
-				e.printStackTrace();
-			}
 			ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript");
 			try {
 				engine.eval(javaScriptEditor.getText());
