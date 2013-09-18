@@ -4,7 +4,7 @@
 		various mental models and well-known pratices for IDE-GUIs. However,<br>
 		some additional explanations:</p><br/>
 	<ul>
-		<li>The interpreter behaves like an interactive commandl line. This means,<br>
+		<li>The interpreter behaves like an interactive command line. This means,<br>
 		already interpreted statements are remembered. To Reset the current<br>
 		environment, press "Clear environment" in the "Code" menu.</li>
 		<li>To enable debug output, active "Debug" via the "Console" menu.</li>
@@ -19,9 +19,17 @@
 		<li>Autocompletion can be used via STRG + Space. All defined variables<br>
 		and procedures are indexed, so that autocompletion works for them until<br>
 		the program is closed.</li>
+		<li>Code which is selected can be run by right clicking it and chosing<br>
+		"Run selected code". Keep in mind that the code is executed in the current<br>
+		global environment.</li>
 		<li>Some system function have shortcuts - they can be found next to<br>
 		the corresponding action buttons in the application menus.</li>
 		<li>Files can be opened via the File menu, by pressing the "Open" menu<br>
 		item, or else by dropping a file in the editor pane.</li>
+		<li>The given scheme code can be transpiled to javascript. The js code<br>
+		can then be found in the second editor, labeled "javascript".<br>
+		Syntax highlighting included.</li>
+		<li>If javascript code was generated or pasted into the javascript editor,<br>
+		the code can be run via the corresponding button in the command menu.</li>
 	</ul>
 </html>

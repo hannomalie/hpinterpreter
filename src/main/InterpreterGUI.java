@@ -418,10 +418,6 @@ public class InterpreterGUI {
 		codeMenu.add(parseMenuItem);
 		parseMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
 		parseMenuItem.addActionListener(parseMenuItemActionListener);
-		codeMenu.add(transpileMenuItem);
-		transpileMenuItem.addActionListener(transpileMenuItemActionListener);
-		codeMenu.add(runJavaScriptMenuItem);
-		runJavaScriptMenuItem.addActionListener(runJavaScriptMenuItemActionListener);
 		codeMenu.add(runMenuItem);
 		codeMenu.add(runSelectionMenuItem);
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
@@ -431,9 +427,15 @@ public class InterpreterGUI {
 		consoleMenu.add(clearConsoleMenuItem);
 		clearConsoleMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.ALT_MASK));
 		clearConsoleMenuItem.addActionListener(clearConsoleActionListener);
-		
 		codeMenu.add(clearEnvironmentMenuItem);
 		clearEnvironmentMenuItem.addActionListener(clearEnvironmentActionListener);
+		
+		codeMenu.addSeparator();
+		codeMenu.add(transpileMenuItem);
+		transpileMenuItem.addActionListener(transpileMenuItemActionListener);
+		codeMenu.add(runJavaScriptMenuItem);
+		runJavaScriptMenuItem.addActionListener(runJavaScriptMenuItemActionListener);
+		
 
 		stepForward.addActionListener(new ActionListener() {
 			@Override
@@ -498,8 +500,8 @@ public class InterpreterGUI {
 		    }
 		});
 		editorPane.setPreferredSize(new Dimension(400, 400));
-		editorTabPane.addTab("Editor", editorPane);
-		editorTabPane.addTab("JavaScript",javaScriptEditorPane);
+		editorTabPane.addTab("Lisp", editorPane);
+		editorTabPane.addTab("JavaScript (Beta)",javaScriptEditorPane);
 		editorMainPane.add(editorTabPane);
 		getDocument().addDocumentListener(editorDocumentListener);
 		
