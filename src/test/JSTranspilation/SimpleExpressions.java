@@ -50,7 +50,7 @@ public class SimpleExpressions {
 		ParsedList ast = p.parseAll("(define (foo x y)(\"test\"))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var foo = function(x, y) {\n\"test\"\n};\n", jsResult);
+		Assert.assertEquals("var foo = function(x, y) {\n\t\"test\"\n};\n", jsResult);
 	}
 	@Test
 	public void testReturn() throws InvalidParameterCountException {
@@ -93,14 +93,14 @@ public class SimpleExpressions {
 		ParsedList ast = p.parseAll("(define (bla x y) (return (+ x y)))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var bla = function(x, y) {\nreturn x + y\n\n};\n", jsResult);
+		Assert.assertEquals("var bla = function(x, y) {\n\treturn x + y\n\n};\n", jsResult);
 	}
 	@Test
 	public void testLambdaShortWithBeginDefine() throws InvalidParameterCountException {
 		ParsedList ast = p.parseAll("(define (bla x y) (begin (- 2 1) (+ x y)))");
 		String jsResult = "";
 		jsResult = t.transpile(ast);
-		Assert.assertEquals("var bla = function(x, y) {\n2 - 1\nx + y\n\n};\n", jsResult);
+		Assert.assertEquals("var bla = function(x, y) {\n\t2 - 1\nx + y\n\n};\n", jsResult);
 	}
 	@Test
 	public void testLet() throws InvalidParameterCountException {
@@ -129,5 +129,13 @@ public class SimpleExpressions {
 		Invocable inv = (Invocable) engine;
 		Object returnValue = inv.invokeFunction("bla", 1, 1);
 		Assert.assertEquals("2.0", returnValue.toString());
+	}
+
+	@Test
+	public void testFunctionCall() throws InvalidParameterCountException {
+		ParsedList ast = p.parseAll("(bla x y 10)");
+		String jsResult = "";
+		jsResult = t.transpile(ast);
+		Assert.assertEquals("bla(x, y, 10)", jsResult);
 	}
 }

@@ -124,10 +124,11 @@ public class JSTranspiler {
 				return "print(" + StringUtils.join(transpiledRest, ", ") + ")\n";
 				
 			} else if (firstTokens.startsWith("set!")) {
-				return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
+				return getAsParams(rest.get(0)) + " = " + transpiledRest.get(1) + ";\n";
 				
 			} else if (firstTokens.startsWith("lambda")) {
-				String lambdaParams = transpiledRest.get(0);
+				//String lambdaParams = transpiledRest.get(0);
+				String lambdaParams = getAsParams((ParsedList) rest.get(0));
 				String lambdaBody = transpiledRest.get(1);
 				return "function(" + lambdaParams + ") {\nreturn " + lambdaBody + "\n}";
 				
@@ -135,11 +136,17 @@ public class JSTranspiler {
 				if (transpiledRest.size() != 2) {
 					return "";
 				} else {
-					return transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
+					return getAsParams((ParsedList) rest.get(0)) + " = " + getAsParams((ParsedList) rest.get(1)) + ";\n";
 				}
 				
 			} else if (firstTokens.startsWith("quote")) {
 				return firstTokens;
+			} else if (firstTokens.matches(_symbol)) {
+				List<String> symbols = new ArrayList<>();
+				String result = firstTokens;
+				symbols.addAll(transpiledRest);
+				result += "(" + StringUtils.join(symbols, ", ") + ")";
+				return result;
 			} else {
 				List<String> symbols = new ArrayList<>();
 				symbols.add(firstTokens);
@@ -185,13 +192,32 @@ public class JSTranspiler {
 				ParsedList lambdaBody = (ParsedList) params.get(1);
 				String lambdaBodyString = transpile(lambdaBody);
 				List<SchemeExpression> lambdaParams = lambdaAndParams.getList().subList(1, lambdaAndParams.size());
-				return "var " + lambdaAndParams.get(0) + " = function(" + StringUtils.join(lambdaParams, ", ") + ") {\n" + lambdaBodyString + "\n};\n";
+				String lambdaParamsString = getAsParams(lambdaParams);
+				return "var " + lambdaAndParams.get(0) + " = function(" + lambdaParamsString + ") {\n\t" + lambdaBodyString + "\n};\n";
 			} else {
-				return "var " + transpiledRest.get(0) + " = " + transpiledRest.get(1) + ";\n";
+				String variable = getAsParams(params.get(0));
+				return "var " + variable + " = " + transpiledRest.get(1) + ";\n";
 			}
 		} catch (InvalidParameterCountException e) {
 			e.printStackTrace();
 		}
 		return "";
+	}
+
+
+	public String getAsParams(ParsedList params) {
+		String result = "";
+		result += StringUtils.join(params, ", ");
+		return result + "";
+	}
+	public String getAsParams(List params) {
+		String result = "";
+		result += StringUtils.join(params, ", ");
+		return result + "";
+	}
+	private String getAsParams(SchemeExpression param) {
+		String result = StringUtils.replace(param.toString(), "(", "");
+		result = StringUtils.replace(result, ")", "");
+		return result;
 	}
 }
