@@ -84,6 +84,7 @@ public class SchemeEvaluator {
 		
 		String token = ex.getValue();
 		addToStack(ex);
+		currentExpression = ex;
 		
 		
 		

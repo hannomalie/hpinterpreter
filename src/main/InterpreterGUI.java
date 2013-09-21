@@ -441,6 +441,12 @@ public class InterpreterGUI {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				schemeUtility.evaluator.stepRequested = true;
+				try {
+					editor.removeAllLineHighlights();
+					editor.addLineHighlight(schemeUtility.evaluator.currentExpression.getLineNumber(), Color.GRAY);
+				} catch (BadLocationException e1) {
+//					e1.printStackTrace(); doesn't matter..
+				}
 			}
 		});
 
