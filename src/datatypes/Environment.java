@@ -39,7 +39,7 @@ public class Environment {
 	public void update(String key, SchemeExpression value) throws SymbolException {
 		if (env.containsKey(key)) {
 			env.put(key, value);
-			debug(key + " is updated up in" + env);
+			debug(key + " is updated in" + env);
 		} else if (parent != null && parent.contains(key)) {
 			parent.update(key, value);
 		} else {

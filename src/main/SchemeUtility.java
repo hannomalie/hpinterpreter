@@ -1,6 +1,5 @@
 package main;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
@@ -8,13 +7,11 @@ import java.util.regex.Pattern;
 import javax.swing.JTree;
 
 import org.fife.ui.autocomplete.BasicCompletion;
-import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.DefaultCompletionProvider;
 
 import datatypes.Environment;
 import datatypes.ParsedList;
 import datatypes.SchemeExpression;
-import datatypes.SchemeList;
 import exceptions.InvalidParameterCountException;
 import exceptions.ReservedKeyWordException;
 import exceptions.SymbolException;
@@ -32,15 +29,10 @@ public class SchemeUtility {
 	private boolean isDebug = false;
 
 	public static synchronized SchemeUtility getInstance() {
-    if (uniqInstance == null) {
-      uniqInstance = new SchemeUtility();
-//		try {
-//			uniqInstance.globalEnvironment.define("nil", new SchemeList());
-//		} catch (ReservedKeyWordException | SymbolException e) {
-//			e.printStackTrace();
-//		}
-    }
-    return uniqInstance;
+	    if (uniqInstance == null) {
+	      uniqInstance = new SchemeUtility();
+	    }
+	    return uniqInstance;
 	}
 	
 	private SchemeUtility() {

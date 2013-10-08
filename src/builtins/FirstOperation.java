@@ -21,10 +21,12 @@ public class FirstOperation extends BuiltInOperation {
 				throw new InvalidParameterCountException("first/head/car", params, 1, params.size());
 			}
 			
-			if (su.evaluator.evaluate(params.get(0), env) instanceof SchemeList) {
-				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
-				debug("first returns " + ((SchemeList) evaluatedParam).first());
-				return ((SchemeList) evaluatedParam).first();
+			SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
+			
+			if (evaluatedParam instanceof SchemeList) {
+				
+				debug("first returns " + ((ParsedList) evaluatedParam).first().getValue());
+				return ((ParsedList) evaluatedParam).first();
 			}
 			throw new InvalidDataTypeException("first", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", params.get(0).getClass().getName());
 		}

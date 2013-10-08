@@ -184,8 +184,8 @@ public class SchemeEvaluator {
 				return lambda;
 				
 			} else if (firstTokens.startsWith("let")) {
-				if (rest.size() != 3) {
-					throw new InvalidParameterCountException(ex.getValue(), ex, 3, rest.size());
+				if (rest.size() < 2) {
+					throw new InvalidParameterCountException(ex.getValue(), ex, 2, rest.size());
 				} else {
 					ParsedList defines = (ParsedList) rest.get(0);
 					ParsedList values = (ParsedList) rest.get(1);
@@ -193,8 +193,11 @@ public class SchemeEvaluator {
 					for (int i = 0; i < defines.size(); i++) {
 						env.define(defines.get(i).getValue(), evaluate(values.get(i), env));
 					}
-					
-					return evaluate(rest.get(2), env);
+					if (rest.size() == 2) {
+						return new SchemeVoid();
+					} else {
+						return evaluate(rest.get(2), env);	
+					}
 				}
 				
 			} else if (firstTokens.startsWith("quote")) {
@@ -242,9 +245,10 @@ public class SchemeEvaluator {
 			debug(token + " is void");
 			return ex;
 		} else if (token.matches(_symbol)) {
-			debug(token + " matches symbol and looked up");
+//			debug(env.getEnv().toString());
+			debug(token + " matches symbol and is looked up");
 			return evaluate(env.lookup(token, ex), env);
-			//return env.lookup(token, ex);
+			//return evaluate(ex, env);
 		} else if (ex instanceof SchemeQuote) {
 			debug(token + " is quote");
 			return evaluate(((SchemeQuote) ex).getQuotedExpression(), env);
