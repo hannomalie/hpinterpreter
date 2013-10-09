@@ -86,6 +86,7 @@ public class SchemeEvaluator {
 		String token = ex.getValue();
 		addToStack(ex);
 		currentExpression = ex;
+		currentEnvironment = env;
 
 		
 		if (ex instanceof ParsedList && !(ex instanceof SchemeList)) {
@@ -149,6 +150,12 @@ public class SchemeEvaluator {
 				
 			} else if (firstTokens.startsWith("nil")) {
 				return SchemeList.NIL();
+				
+			} else if (firstTokens.startsWith("true")) {
+				return SchemeList.TRUE();
+				
+			} else if (firstTokens.startsWith("false")) {
+				return SchemeList.FALSE();
 				
 			} else if (firstTokens.startsWith("cons")) {
 				return (new ConsOperation()).process(rest, env);
@@ -260,7 +267,7 @@ public class SchemeEvaluator {
 	}
 
 	private void addToStack(SchemeExpression ex) {
-		if (!(ex instanceof SchemeVoid)) {
+		if (SchemeUtility.getInstance().withStack() && !(ex instanceof SchemeVoid)) {
 			stack.add(ex);
 		}
 	}

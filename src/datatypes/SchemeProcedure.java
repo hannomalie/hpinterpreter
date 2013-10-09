@@ -44,7 +44,7 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 
 	@Override
 	public String toString() {
-		return getPattern() + ": " + params + " - " + body;
+		return params + " - " + body;
 	}
 	
 

@@ -27,6 +27,7 @@ public class SchemeUtility {
 	public Environment globalEnvironment = new Environment();
 
 	private boolean isDebug = false;
+	private boolean withStack = false;
 
 	public static synchronized SchemeUtility getInstance() {
 	    if (uniqInstance == null) {
@@ -114,5 +115,13 @@ public class SchemeUtility {
 			DefaultCompletionProvider provider = evaluator.gui.getProvider();
 			provider.addCompletion(new BasicCompletion(provider, key));
 		}
+	}
+
+	public boolean withStack() {
+		return withStack ;
+	}
+	
+	public void setWithStack(boolean b) {
+		withStack = b;
 	}
 }

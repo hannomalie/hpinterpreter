@@ -49,6 +49,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.plaf.TabbedPaneUI;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Document;
@@ -67,6 +68,7 @@ import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import com.alee.extended.panel.WebAccordion;
 import com.alee.extended.panel.WebButtonGroup;
 import com.alee.extended.statusbar.WebStatusBar;
 import com.alee.laf.WebLookAndFeel;
@@ -184,9 +186,12 @@ public class InterpreterGUI {
 				
 				@Override
 				public void run() {
+					long beginTime = System.currentTimeMillis();
+					long endTime = System.currentTimeMillis();
+					SchemeExpression result = new SchemeExpression();
 					try {
 						parseMenuItem.doClick();
-						schemeUtility.interpret(getEditorText());
+						result = schemeUtility.interpret(getEditorText());
 
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 						System.err.println(e1.toString());
@@ -198,11 +203,13 @@ public class InterpreterGUI {
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
 						recreateCurrentEnvironmentTab();
+						endTime = System.currentTimeMillis();
 					}
-
-					System.out.println("Interpreted successfully...");
+					
+					System.out.println(result);
+					System.out.println("Interpreted successfully... in " + (endTime-beginTime) + " ms");
 				}
-			}, "Test");
+			}, "RunAction");
 			interpreterThread.start();
 		}
 	};
@@ -214,9 +221,12 @@ public class InterpreterGUI {
 				
 				@Override
 				public void run() {
+					long beginTime = System.currentTimeMillis();
+					long endTime = System.currentTimeMillis();
+					SchemeExpression result = new SchemeExpression();
 					try {
 						parseMenuItem.doClick();
-						schemeUtility.interpret(getSelectedEditorText());
+						result = schemeUtility.interpret(getSelectedEditorText());
 
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
 						System.err.println(e1.toString());
@@ -225,13 +235,16 @@ public class InterpreterGUI {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
 					} finally {
-						recreateGlobalEnvironmentTab();
 						recreateStackTab();
+						recreateGlobalEnvironmentTab();
+						recreateCurrentEnvironmentTab();
+						endTime = System.currentTimeMillis();
 					}
 
-					System.out.println("Interpreted successfully...");
+					System.out.println(result);
+					System.out.println("Interpreted successfully... in " + (endTime-beginTime) + " ms");
 				}
-			}, "Test");
+			}, "RunSelectionAction");
 			interpreterThread.start();
 		}
 	};
@@ -265,6 +278,20 @@ public class InterpreterGUI {
 			} else {
 				schemeUtility.setDebug(false);
 				System.out.println("Debug disabled...");
+			}
+		}
+	};
+	JCheckBoxMenuItem stackEnabled = new JCheckBoxMenuItem("Stack (slow..)");
+	ItemListener stackItemListener = new ItemListener() {
+		
+		@Override
+		public void itemStateChanged(ItemEvent e) {
+			if(e.getStateChange() == ItemEvent.SELECTED) {
+				schemeUtility.setWithStack(true);
+				System.out.println("Stack enabled...");
+			} else {
+				schemeUtility.setWithStack(false);
+				System.out.println("Stack disabled...");
 			}
 		}
 	};
@@ -350,7 +377,7 @@ public class InterpreterGUI {
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
-	volatile JTabbedPane currentInfoPane = new JTabbedPane();
+	volatile WebAccordion currentInfoArea = new WebAccordion();
 	volatile JTabbedPane editorTabPane = new JTabbedPane();
 	public volatile JTable globalEnvironmentTable = new JTable();
 	public volatile JTable currentEnvironmentTable = new JTable();
@@ -438,7 +465,9 @@ public class InterpreterGUI {
 		runMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
 		runMenuItem.addActionListener(runMenuActionListener);
 		debugEnabled.addItemListener(debugItemListener);
+		stackEnabled.addItemListener(stackItemListener);
 		consoleMenu.add(debugEnabled);
+		consoleMenu.add(stackEnabled);
 		consoleMenu.add(clearConsoleMenuItem);
 		clearConsoleMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.ALT_MASK));
 		clearConsoleMenuItem.addActionListener(clearConsoleActionListener);
@@ -486,8 +515,8 @@ public class InterpreterGUI {
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		tabPane.addTab("Stack", stackPane);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
-		currentInfoPane.addTab("Current Expr.", currentExpressionLabel);
-		currentInfoPane.addTab("Current Env.", currentEnvironmentPane);
+		currentInfoArea.addPane("Current Expr.", currentExpressionLabel);
+		currentInfoArea.addPane("Current Env.", currentEnvironmentPane);
 		recreateGlobalEnvironmentTab();
 		recreateStackTab();
 		editorPane.setBorder(new LineBorder(Color.black, 1));
@@ -557,7 +586,7 @@ public class InterpreterGUI {
 		horizontalPanel.add(editorMainPane);
 		horizontalPanel.add(tabPane);
 		horizontalPanel2.add(consolePane);
-		horizontalPanel2.add(currentInfoPane);
+		horizontalPanel2.add(currentInfoArea);
 		verticalPanel.add(horizontalPanel);
 		verticalPanel.add(horizontalPanel2);
 		
@@ -594,29 +623,12 @@ public class InterpreterGUI {
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new EditEnvironmentTableAction());
 	}
-	public void r_ecreateCurrentEnvironmentTab() {
-		String[] columnNames = {"Key", "Value"};
-		Map<String, SchemeExpression> env = schemeUtility.evaluator.currentEnvironment.getEnv();
-		List<String> keys = new ArrayList<String>(env.keySet());
-		List<SchemeExpression> expressions = new ArrayList<SchemeExpression>(env.values());
-		String[][] values = new String[keys.size()][2];
-		
-		for (int i = 0; i < keys.size(); i++) {
-			values[i][0] = keys.get(i);
-			values[i][1] = expressions.get(i).toString();
-		}
-		
-		currentEnvironmentTable = new JTable(values, columnNames);
-		//globalEnvironmentTable.setModel(dataModel)
-		currentInfoPane.remove(currentEnvironmentPane);
-		currentEnvironmentPane = new JScrollPane(currentEnvironmentTable);
-		currentInfoPane.addTab("Current Env.", currentEnvironmentPane);
-	}
 	
 	public void recreateCurrentEnvironmentTab() {
-		EnvironmentTableModel model = new EnvironmentTableModel(this, schemeUtility.evaluator.currentEnvironment);
+//		EnvironmentTableModel model = new EnvironmentTableModel(this, schemeUtility.evaluator.currentEnvironment);
+		TableModel model = Util.toTableModel(schemeUtility.evaluator.currentEnvironment.getEnv());
 		currentEnvironmentTable.setModel(model);
-		model.fireTableDataChanged();
+		currentExpressionLabel.setText(schemeUtility.evaluator.currentExpression.toString());
 	}
 	
 	public void recreateStackTab() {
