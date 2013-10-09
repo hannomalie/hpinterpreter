@@ -25,6 +25,7 @@ import builtins.ListOperation;
 import builtins.MaxOperation;
 import builtins.MinOperation;
 import builtins.MinusOperation;
+import builtins.ModuloOperation;
 import builtins.MultiplyOperation;
 import builtins.OrOperation;
 import builtins.PlusOperation;
@@ -85,15 +86,14 @@ public class SchemeEvaluator {
 		String token = ex.getValue();
 		addToStack(ex);
 		currentExpression = ex;
-		
-		
+
 		
 		if (ex instanceof ParsedList && !(ex instanceof SchemeList)) {
 
-			ParsedList first = ((ParsedList) ex).first();
+			SchemeExpression first = ((ParsedList) ex).first();
 			String firstTokens = "";
 			try {
-				firstTokens = first.getList().get(0).getValue();
+				firstTokens = first.getValue();
 			} catch (Exception e) {
 				return new SchemeList();
 			}
@@ -110,6 +110,9 @@ public class SchemeEvaluator {
 				
 			} else if (firstTokens.startsWith("/")) {
 				return (new DevideOperation()).process(rest, env);
+				
+			} else if (firstTokens.startsWith("%")) {
+				return (new ModuloOperation()).process(rest, env);
 				
 			} else if (firstTokens.startsWith("<=")) {
 				return (new LessThanEqualOperation()).process(rest, env);
@@ -220,7 +223,7 @@ public class SchemeEvaluator {
 				debug(firstTokens + " matches int, is list");
 				return new SchemeInt(firstTokens, ex);
 			}  else {
-				SchemeExpression toEvaluate = evaluate(first.get(0), env);
+				SchemeExpression toEvaluate = evaluate(first, env);
 
 				debug(toEvaluate + " should be evaluated");
 				if (toEvaluate instanceof SchemeProcedure) {
@@ -274,6 +277,7 @@ public class SchemeEvaluator {
 		}
 		if (mode == Mode.SingleStep) {
 			gui.recreateStackTab();
+			gui.recreateCurrentEnvironmentTab();
 			stepRequested = false;
 		} else if (mode == Mode.Regular) {
 			stepRequested = true;

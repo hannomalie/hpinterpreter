@@ -27,6 +27,7 @@ public class FirstOperation extends BuiltInOperation {
 				
 				debug("first returns " + ((ParsedList) evaluatedParam).first().getValue());
 				return ((ParsedList) evaluatedParam).first();
+//				return ((ParsedList) evaluatedParam).get(0);
 			}
 			throw new InvalidDataTypeException("first", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", params.get(0).getClass().getName());
 		}

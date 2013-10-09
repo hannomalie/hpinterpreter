@@ -36,12 +36,8 @@ public class ListOperationsTest {
 	@Test
 	public void firstEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(first (list 4 2 2))");
-		Assert.assertTrue(result instanceof SchemeList);
-		SchemeList numberList = ((SchemeList) result);
-		Assert.assertTrue(numberList instanceof SchemeList);
-		Assert.assertEquals(1, numberList.size());
-		Assert.assertTrue(numberList.get(0) instanceof SchemeInt);
-		Assert.assertEquals("4", ((SchemeList) result).get(0).getValue());
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("4", result.getValue());
 	}
 
 	@Test

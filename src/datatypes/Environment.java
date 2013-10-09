@@ -22,13 +22,18 @@ public class Environment {
 		return false;
 	}
 	
+	public boolean containsInLocal(String key) {
+		return env.containsKey(key);
+	}
+	
 	public void define(String key, SchemeExpression value) throws ReservedKeyWordException, SymbolException {
 
 		debug(key + " is defined in" + env);
 		boolean isBuiltIn = false;
 		if (isBuiltIn) {
 			throw new ReservedKeyWordException();
-		} else if (contains(key)) {
+//		} else if (contains(key)) {
+		} else if (containsInLocal(key)) {
 			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Define);
 		} else {
 			env.put(key, value);

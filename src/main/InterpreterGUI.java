@@ -7,6 +7,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
@@ -46,6 +47,7 @@ import javax.swing.KeyStroke;
 import javax.swing.border.LineBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.plaf.TabbedPaneUI;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
@@ -66,11 +68,14 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 import com.alee.extended.panel.WebButtonGroup;
+import com.alee.extended.statusbar.WebStatusBar;
 import com.alee.laf.WebLookAndFeel;
 import com.alee.laf.button.WebButton;
 import com.alee.laf.button.WebToggleButton;
 import com.alee.laf.checkbox.WebCheckBox;
 import com.alee.laf.filechooser.WebFileChooser;
+import com.alee.laf.label.WebLabel;
+import com.alee.laf.tabbedpane.WebTabbedPane;
 import com.alee.managers.tooltip.TooltipManager;
 import com.alee.managers.tooltip.TooltipWay;
 
@@ -89,6 +94,7 @@ public class InterpreterGUI {
 	JFrame mainFrame = new JFrame();
 	JPanel mainPanel = new JPanel();
 	JSplitPane horizontalPanel = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
+	JSplitPane horizontalPanel2 = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true);
 	JSplitPane verticalPanel = new JSplitPane(JSplitPane.VERTICAL_SPLIT, true);
 	JMenuBar menuBar = new JMenuBar();
 	JMenu fileMenu = new JMenu("File");
@@ -191,6 +197,7 @@ public class InterpreterGUI {
 					} finally {
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
+						recreateCurrentEnvironmentTab();
 					}
 
 					System.out.println("Interpreted successfully...");
@@ -270,6 +277,11 @@ public class InterpreterGUI {
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
 	WebCheckBox implicitBeginWrapping = new WebCheckBox("Implicit Begin-Wrapping",true);
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
+
+    WebStatusBar currentExpressionStatusBar = new WebStatusBar();
+    
+	WebLabel currentExpressionLabel = new WebLabel("");
+	
 	WebButtonGroup modeButtonGroup = new WebButtonGroup(true, singleStepModeButton, regularModeButton);
 	RSyntaxTextArea editor = new RSyntaxTextArea();
 	RTextScrollPane editorPane = new RTextScrollPane(editor);
@@ -338,9 +350,12 @@ public class InterpreterGUI {
 	JScrollPane consolePane = new JScrollPane(console);
 	JTree ast = new JTree(new DefaultMutableTreeNode());
 	volatile JTabbedPane tabPane = new JTabbedPane();
+	volatile JTabbedPane currentInfoPane = new JTabbedPane();
 	volatile JTabbedPane editorTabPane = new JTabbedPane();
 	public volatile JTable globalEnvironmentTable = new JTable();
+	public volatile JTable currentEnvironmentTable = new JTable();
 	volatile JScrollPane globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
+	volatile JScrollPane currentEnvironmentPane = new JScrollPane(currentEnvironmentTable);
 	volatile JTable stackTable = new JTable(new StackTableModel(this));
 	volatile JScrollPane stackPane = new JScrollPane(stackTable);
 	JScrollPane astPane = new JScrollPane(ast, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -471,6 +486,8 @@ public class InterpreterGUI {
 		tabPane.setPreferredSize(new Dimension(400, 400));
 		tabPane.addTab("Stack", stackPane);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
+		currentInfoPane.addTab("Current Expr.", currentExpressionLabel);
+		currentInfoPane.addTab("Current Env.", currentEnvironmentPane);
 		recreateGlobalEnvironmentTab();
 		recreateStackTab();
 		editorPane.setBorder(new LineBorder(Color.black, 1));
@@ -530,12 +547,19 @@ public class InterpreterGUI {
 
 		astPane.setPreferredSize(new Dimension(200, 400));
 		astPane.setBorder(new LineBorder(Color.black, 1));
+
+		horizontalPanel2.setDividerLocation(850);
+		horizontalPanel.setDividerLocation(850);
+		
+		verticalPanel.setDividerLocation(400);
 		
 		mainPanel.add(verticalPanel);
 		horizontalPanel.add(editorMainPane);
 		horizontalPanel.add(tabPane);
+		horizontalPanel2.add(consolePane);
+		horizontalPanel2.add(currentInfoPane);
 		verticalPanel.add(horizontalPanel);
-		verticalPanel.add(consolePane);
+		verticalPanel.add(horizontalPanel2);
 		
 		
 		redirectSystemStreams();
@@ -565,11 +589,34 @@ public class InterpreterGUI {
 		
 		globalEnvironmentTable = new JTable(values, columnNames);
 		//globalEnvironmentTable.setModel(dataModel)
-		
 		tabPane.remove(globalEnvironmentPane);
 		globalEnvironmentPane = new JScrollPane(globalEnvironmentTable);
 		tabPane.addTab("Global Env.", globalEnvironmentPane);
 		myTablePropertyChangeListener = new TableCellListener(globalEnvironmentTable, new EditEnvironmentTableAction());
+	}
+	public void r_ecreateCurrentEnvironmentTab() {
+		String[] columnNames = {"Key", "Value"};
+		Map<String, SchemeExpression> env = schemeUtility.evaluator.currentEnvironment.getEnv();
+		List<String> keys = new ArrayList<String>(env.keySet());
+		List<SchemeExpression> expressions = new ArrayList<SchemeExpression>(env.values());
+		String[][] values = new String[keys.size()][2];
+		
+		for (int i = 0; i < keys.size(); i++) {
+			values[i][0] = keys.get(i);
+			values[i][1] = expressions.get(i).toString();
+		}
+		
+		currentEnvironmentTable = new JTable(values, columnNames);
+		//globalEnvironmentTable.setModel(dataModel)
+		currentInfoPane.remove(currentEnvironmentPane);
+		currentEnvironmentPane = new JScrollPane(currentEnvironmentTable);
+		currentInfoPane.addTab("Current Env.", currentEnvironmentPane);
+	}
+	
+	public void recreateCurrentEnvironmentTab() {
+		EnvironmentTableModel model = new EnvironmentTableModel(this, schemeUtility.evaluator.currentEnvironment);
+		currentEnvironmentTable.setModel(model);
+		model.fireTableDataChanged();
 	}
 	
 	public void recreateStackTab() {

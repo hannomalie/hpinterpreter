@@ -31,12 +31,12 @@ public class EqualsIdentityOperation extends BuiltInOperation {
 			throw new InvalidParameterCountException("equals", params, 2, paramsEvaluated.size());
 		}
 		
-		Class<?> c = null;
-		try {
-			c = haveAllCommonDataType(paramsEvaluated);
-		} catch (InvalidDataTypeException e) {
-			return SchemeExpression.FALSE();
-		}
+//		Class<?> c = null;
+//		try {
+//			c = haveAllCommonDataType(paramsEvaluated);
+//		} catch (InvalidDataTypeException e) {
+//			return SchemeExpression.FALSE();
+//		}
 		
 		if (paramsEvaluated.get(0) == paramsEvaluated.get(1)) {
 			return SchemeExpression.TRUE();

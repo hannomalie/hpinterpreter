@@ -33,8 +33,7 @@ public class ExpressionTest {
 	public void simpleParsing() throws SyntaxErrorException {
 		ParsedList result = parser.parseAll("(+ 1 1)");
 		Assert.assertTrue(result instanceof ParsedList);
-		Assert.assertTrue(result.first() instanceof ParsedList);
-		Assert.assertEquals("+", result.first().getList().get(0).getValue());
+		Assert.assertEquals("+", result.first().getValue());
 	}
 	@Test
 	public void multipleExpressionsParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {

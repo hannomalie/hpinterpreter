@@ -62,4 +62,16 @@ public class ArithmeticOperationsEvaluationTest {
 		Assert.assertTrue(result instanceof SchemeInt);
 		Assert.assertEquals("1", result.getValue());
 	}
+	@Test
+	public void simpleModuloOperation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpretAndReset("(% 4 2)");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("0", result.getValue());
+	}
+	@Test
+	public void simpleModuloOperation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpretAndReset("(% 15 4)");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("3", result.getValue());
+	}
 }

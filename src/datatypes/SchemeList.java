@@ -28,17 +28,19 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 	}
 	
 
-	public SchemeList first() {
+	public SchemeExpression first() {
 		if (list == null || list.size() == 0) {
 			return new SchemeList();
+		} else {
+			return list.get(0);
 		}
 
-		List<SchemeExpression> copy = new ArrayList<>();
-		copy.add(list.get(0));
-		SchemeList first = new SchemeList(copy);
-		first.setLineNumber(list.get(0).getLineNumber());
-		first.setPosition(list.get(0).getPosition());
-		return first;
+//		List<SchemeExpression> copy = new ArrayList<>();
+//		copy.add(list.get(0));
+//		SchemeList first = new SchemeList(copy);
+//		first.setLineNumber(list.get(0).getLineNumber());
+//		first.setPosition(list.get(0).getPosition());
+//		return first;
 	}
 	public SchemeList rest() {
 		if (list == null || list.size() == 0) {

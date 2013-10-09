@@ -31,10 +31,10 @@ public class JSTranspiler {
 		
 		if (ex instanceof ParsedList && !(ex instanceof SchemeList)) {
 
-			ParsedList first = ((ParsedList) ex).first();
+			SchemeExpression first = ((ParsedList) ex).first();
 			String firstTokens = "";
 			try {
-				firstTokens = first.getList().get(0).getValue();
+				firstTokens = first.getValue();
 			} catch (Exception e) {
 				return "";
 			}

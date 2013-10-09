@@ -10,6 +10,14 @@ public class StackTableModel extends AbstractTableModel {
 	String[] columnNames = {"Number", "Entry"};
 	private CopyOnWriteArrayList<SchemeExpression> stack;
 
+	public CopyOnWriteArrayList<SchemeExpression> getStack() {
+		return stack;
+	}
+
+	public void setStack(CopyOnWriteArrayList<SchemeExpression> stack) {
+		this.stack = stack;
+	}
+
 	public StackTableModel(InterpreterGUI gui) {
 		try {
 			stack = gui.schemeUtility.evaluator.stack;	
