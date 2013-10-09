@@ -57,6 +57,9 @@ public class JSTranspiler {
 			} else if (firstTokens.startsWith("/")) {
 				return StringUtils.join(transpiledRest, " / ");
 				
+			} else if (firstTokens.startsWith("%")) {
+				return StringUtils.join(transpiledRest, " % ");
+				
 			} else if (firstTokens.startsWith("<=")) {
 				return transpiledRest.get(0) + " <= " + transpiledRest.get(1);
 				
@@ -92,6 +95,12 @@ public class JSTranspiler {
 				
 			} else if (firstTokens.startsWith("nil")) {
 				return "null";
+				
+			} else if (firstTokens.startsWith("true")) {
+				return "true";
+				
+			} else if (firstTokens.startsWith("false")) {
+				return "false";
 				
 			} else if (firstTokens.startsWith("return")) {
 				return "return " + StringUtils.join(transpiledRest, ",") + "\n";
