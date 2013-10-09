@@ -77,8 +77,8 @@ public class ParsedList extends SchemeExpression implements Iterable<SchemeExpre
 			sb.append(dt.toString());
 			sb.append(" ");
 		}
-		sb.append(")");
-		return sb.toString();
+//		sb.append(")");
+		return sb.toString().trim() + ")";
 	}
 	
 	@Override
