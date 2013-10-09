@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 import exceptions.InvalidDataTypeException;
 import exceptions.InvalidParameterCountException;
 
@@ -64,25 +66,25 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 	public String getIdentifier() {
 		return "list";
 	};
-	
-//	@Override
-//	public String getValue() {
-//		return "list";
-//	}
-	
+
 	@Override
 	public String toString() {
-		String string = "(";
+		StringBuilder sb = new StringBuilder("(");
 		
 		if (list == null) {
-			return string;
+			return sb.toString();
 		}
 		
 		for (SchemeExpression dt : list) {
-			string += dt.toString() + " ";
+			sb.append(dt.toString());
+			sb.append(" ");
 		}
-		return string.trim() + ")";
+		sb.append(")");
+		return sb.toString();
 	}
+	
+	
+	
 	@Override
 	public Iterator<SchemeExpression> iterator() {
 		Iterator<SchemeExpression> it = list.iterator();

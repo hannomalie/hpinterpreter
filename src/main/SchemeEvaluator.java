@@ -93,11 +93,11 @@ public class SchemeEvaluator {
 
 			SchemeExpression first = ((ParsedList) ex).first();
 			String firstTokens = "";
-			try {
+//			try {
 				firstTokens = first.getValue();
-			} catch (Exception e) {
-				return new SchemeList();
-			}
+//			} catch (Exception e) {
+//				return new SchemeList();
+//			}
 			ParsedList rest = ((ParsedList) ex).rest();
 
 			if (firstTokens.startsWith("+")) {

@@ -11,6 +11,7 @@ public class Environment {
 	
 	private Map<String, SchemeExpression> env = new HashMap<>();
 	private Environment parent;
+	private SymbolException se = new SymbolException();
 	
 	public boolean contains(String key) {
 		if(env.containsKey(key)) {
@@ -34,7 +35,10 @@ public class Environment {
 			throw new ReservedKeyWordException();
 //		} else if (contains(key)) {
 		} else if (containsInLocal(key)) {
-			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Define);
+			se.setSymbolName(key);
+			se.setLookupType(exceptions.SymbolException.LookupType.Define);
+			se.setLineNumber(value.getLineNumber());
+			throw se;
 		} else {
 			env.put(key, value);
 			SchemeUtility.getInstance().addAutoCompletion(key);
@@ -48,7 +52,10 @@ public class Environment {
 		} else if (parent != null && parent.contains(key)) {
 			parent.update(key, value);
 		} else {
-			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Update);
+			se.setSymbolName(key);
+			se.setLookupType(exceptions.SymbolException.LookupType.Update);
+			se.setLineNumber(value.getLineNumber());
+			throw se;
 		}
 	}
 	
@@ -63,7 +70,10 @@ public class Environment {
 		}
 		
 		if (null == result) {
-			throw new SymbolException(key, value.getLineNumber(), exceptions.SymbolException.LookupType.Lookup);
+			se.setSymbolName(key);
+			se.setLookupType(exceptions.SymbolException.LookupType.Lookup);
+			se.setLineNumber(value.getLineNumber());
+			throw se;
 		} else {
 			return result;
 		}

@@ -64,25 +64,23 @@ public class ParsedList extends SchemeExpression implements Iterable<SchemeExpre
 	public String getIdentifier() {
 		return "list";
 	};
-	
-//	@Override
-//	public String getValue() {
-//		return "list";
-//	}
-	
+
 	@Override
 	public String toString() {
-		String string = "(";
+		StringBuilder sb = new StringBuilder("(");
 		
 		if (list == null) {
-			return string;
+			return sb.toString();
 		}
 		
 		for (SchemeExpression dt : list) {
-			string += dt.toString() + " ";
+			sb.append(dt.toString());
+			sb.append(" ");
 		}
-		return string.trim() + ")";
+		sb.append(")");
+		return sb.toString();
 	}
+	
 	@Override
 	public Iterator<SchemeExpression> iterator() {
 		Iterator<SchemeExpression> it = list.iterator();

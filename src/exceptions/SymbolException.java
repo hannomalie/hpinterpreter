@@ -13,12 +13,23 @@ public class SymbolException extends Throwable {
 	private LookupType lookupType;
 	private Integer lineNumber;
 	
+	public Integer getLineNumber() {
+		return lineNumber;
+	}
+
+	public void setLineNumber(Integer lineNumber) {
+		this.lineNumber = lineNumber;
+	}
+
 	public SymbolException(String symbolName, Integer lineNumber, LookupType lookupType) {
 		this.symbolName = symbolName;
 		this.setLookupType(lookupType);
 		this.lineNumber = lineNumber;
 	}
 	
+	public SymbolException() {
+	}
+
 	public String getSymbolName() {
 		return symbolName;
 	}

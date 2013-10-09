@@ -19,26 +19,14 @@ public class EnvironmentTableModel extends AbstractTableModel {
 	}
 
 	public void setEnv(Environment env) {
-		try {
-			this.env = new LinkedHashMap<>(env.getEnv());
-		} catch (Exception e) {
-			//this.env = new Environment();
-		}
+		this.env = new LinkedHashMap<>(env.getEnv());
 	}
 
 	public EnvironmentTableModel(InterpreterGUI gui) {
-		try {
-			setEnv(gui.schemeUtility.globalEnvironment);	
-		} catch (Exception e) {
-			//env = new Environment();
-		}
+		setEnv(gui.schemeUtility.globalEnvironment);	
 	}
 	public EnvironmentTableModel(InterpreterGUI gui, Environment env) {
-		try {
-			setEnv(env);
-		} catch (Exception e) {
-			env = new Environment();
-		}
+		setEnv(env);
 	}
 
     public String getColumnName(int col) {
