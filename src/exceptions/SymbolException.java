@@ -1,7 +1,7 @@
 package exceptions;
 
 @SuppressWarnings("serial")
-public class SymbolException extends Throwable {
+public class SymbolException extends RuntimeException {
 	
 	public enum LookupType {
 		Define,

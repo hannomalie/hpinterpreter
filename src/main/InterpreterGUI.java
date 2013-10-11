@@ -191,6 +191,7 @@ public class InterpreterGUI {
 					SchemeExpression result = new SchemeExpression();
 					try {
 						parseMenuItem.doClick();
+						beginTime = System.currentTimeMillis();
 						result = schemeUtility.interpret(getEditorText());
 
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
@@ -200,10 +201,10 @@ public class InterpreterGUI {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
 					} finally {
+						endTime = System.currentTimeMillis();
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
 						recreateCurrentEnvironmentTab();
-						endTime = System.currentTimeMillis();
 					}
 					
 					System.out.println(result);
@@ -226,6 +227,7 @@ public class InterpreterGUI {
 					SchemeExpression result = new SchemeExpression();
 					try {
 						parseMenuItem.doClick();
+						beginTime = System.currentTimeMillis();
 						result = schemeUtility.interpret(getSelectedEditorText());
 
 					} catch (SymbolException | InvalidParameterCountException | InvalidDataTypeException | ReservedKeyWordException e1) {
@@ -235,10 +237,10 @@ public class InterpreterGUI {
 						System.out.println(new SyntaxErrorException("the dark side of the force..", new Integer(0), new Integer(0)).getMessage());
 						return;
 					} finally {
+						endTime = System.currentTimeMillis();
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
 						recreateCurrentEnvironmentTab();
-						endTime = System.currentTimeMillis();
 					}
 
 					System.out.println(result);

@@ -35,10 +35,11 @@ public class Environment {
 			throw new ReservedKeyWordException();
 //		} else if (contains(key)) {
 		} else if (containsInLocal(key)) {
-			se.setSymbolName(key);
-			se.setLookupType(exceptions.SymbolException.LookupType.Define);
-			se.setLineNumber(value.getLineNumber());
-			throw se;
+//			se.setSymbolName(key);
+//			se.setLookupType(exceptions.SymbolException.LookupType.Define);
+//			se.setLineNumber(value.getLineNumber());
+//			throw se;
+			env.put(key, value);
 		} else {
 			env.put(key, value);
 			SchemeUtility.getInstance().addAutoCompletion(key);

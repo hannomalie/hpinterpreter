@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import main.Util;
+
 import org.apache.commons.lang3.StringUtils;
 
 import exceptions.InvalidDataTypeException;
@@ -19,7 +21,6 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 		return list;
 	}
 	public SchemeList(String input) {
-		// TODO Auto-generated constructor stub
 	}
 	public SchemeList(List<SchemeExpression> list) {
 		this.list = list;
@@ -55,6 +56,7 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 		SchemeList rest = new SchemeList(copy.subList(1, copy.size()));
 		rest.setLineNumber(list.get(0).getLineNumber());
 		rest.setPosition(list.get(0).getPosition());
+		
 		return rest;
 	}
 	
@@ -67,8 +69,8 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 		return "list";
 	};
 
-	@Override
-	public String toString() {
+//	@Override
+	public String toStringxxx() {
 		StringBuilder sb = new StringBuilder("(");
 		
 		if (list == null) {
@@ -77,12 +79,15 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 		
 		for (SchemeExpression dt : list) {
 			sb.append(dt.toString());
-			sb.append(" ");
+			sb.append(", ");
 		}
 //		sb.append(")");
 		return sb.toString().trim() + ")";
 	}
-	
+	@Override
+	public String toString() {
+		return Util.join(list, " ", "(", ")");
+	}
 	
 	
 	@Override
