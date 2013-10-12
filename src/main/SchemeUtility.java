@@ -2,6 +2,7 @@ package main;
 
 import java.util.Date;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.swing.JTree;
@@ -71,9 +72,18 @@ public class SchemeUtility {
 	}
 	
 	private String clean(String input) {
-//		input = input.replaceAll("nil", "(list)");
-		input = input.replaceAll(Pattern.quote("'("), "(quote "); // Syntactic sugar for quote builtin function
+		input = input.replaceAll(Pattern.quote("'("), "(list "); // Syntactic sugar for quote builtin function
 
+//		String quote = Pattern.quote("'[^\\s]+");
+//		Pattern pattern = Pattern.compile("'[^\\s]+");
+//        Matcher matcher = pattern.matcher(input);
+//        while(matcher.find())
+//        {
+//            String find = matcher.group();
+//            find = find.replaceFirst("'", "");
+//            input.replaceFirst(find, "(quote " + find + ")");
+//        }
+		
 		return input;
 	}
 	

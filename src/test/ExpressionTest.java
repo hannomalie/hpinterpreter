@@ -73,11 +73,11 @@ public class ExpressionTest {
 		SchemeExpression result = util.interpretAndReset("(quote a)");
 		Assert.assertEquals("a", result.getValue());
 	}
-//	@Test
-//	public void quoteSyntacticSugarEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
-//		SchemeExpression result = util.interpretAndReset("'(a)");
-//		Assert.assertEquals("(a)", result.getValue());
-//	}
+	@Test
+	public void quoteSyntacticSugarEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpretAndReset("'(1 2 3)");
+		Assert.assertTrue(result instanceof SchemeList);
+	}
 	@Test
 	public void quoteWithBrackets() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(quote #(a b c))");

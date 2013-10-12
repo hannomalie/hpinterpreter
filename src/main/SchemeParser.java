@@ -112,7 +112,6 @@ public class SchemeParser {
 	
 	//public List<String> tokenize(String input) {
 	public List<List> tokenize(String input) {
-				
 		clearCounters();
 		
 		outerloop:
@@ -239,7 +238,7 @@ public class SchemeParser {
 	private boolean startsAndEndsWithParanthesis(String input) {
 		String tempInput = input.replaceAll("[\\r]", "");
 		tempInput = tempInput.replaceAll("[\\n]", "");
-		return (tempInput.startsWith(EXPRESSIONSTART) && tempInput.endsWith(EXPRESSIONEND));
+		return (tempInput.startsWith(EXPRESSIONSTART) && tempInput.endsWith(EXPRESSIONEND)) || tempInput.startsWith("'");
 	}
 	
 	private boolean paranthesIsBalanced (String input) throws SyntaxErrorException {

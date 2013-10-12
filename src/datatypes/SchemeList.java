@@ -88,7 +88,11 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 	public String toString() {
 		return Util.join(list, " ", "(", ")");
 	}
-	
+//	
+//	@Override
+//	public String getValue() {
+//		return toString();
+//	}
 	
 	@Override
 	public Iterator<SchemeExpression> iterator() {

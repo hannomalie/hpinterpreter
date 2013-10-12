@@ -77,6 +77,7 @@ import com.alee.laf.button.WebToggleButton;
 import com.alee.laf.checkbox.WebCheckBox;
 import com.alee.laf.filechooser.WebFileChooser;
 import com.alee.laf.label.WebLabel;
+import com.alee.laf.progressbar.WebProgressBar;
 import com.alee.laf.tabbedpane.WebTabbedPane;
 import com.alee.managers.tooltip.TooltipManager;
 import com.alee.managers.tooltip.TooltipWay;
@@ -186,6 +187,7 @@ public class InterpreterGUI {
 				
 				@Override
 				public void run() {
+					threadStateBar.setEnabled(true);
 					long beginTime = System.currentTimeMillis();
 					long endTime = System.currentTimeMillis();
 					SchemeExpression result = new SchemeExpression();
@@ -205,12 +207,17 @@ public class InterpreterGUI {
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
 						recreateCurrentEnvironmentTab();
+						editor.removeAllLineHighlights();
+						threadStateBar.setEnabled(false);
+						threadStateBar.setString("Thread: Finished");
 					}
 					
 					System.out.println(result);
 					System.out.println("Interpreted successfully... in " + (endTime-beginTime) + " ms");
 				}
 			}, "RunAction");
+			threadStateBar.setEnabled(false);
+			threadStateBar.setString("Step requested: " + schemeUtility.evaluator.stepRequested);
 			interpreterThread.start();
 		}
 	};
@@ -222,6 +229,7 @@ public class InterpreterGUI {
 				
 				@Override
 				public void run() {
+					threadStateBar.setEnabled(true);
 					long beginTime = System.currentTimeMillis();
 					long endTime = System.currentTimeMillis();
 					SchemeExpression result = new SchemeExpression();
@@ -241,12 +249,17 @@ public class InterpreterGUI {
 						recreateStackTab();
 						recreateGlobalEnvironmentTab();
 						recreateCurrentEnvironmentTab();
+						editor.removeAllLineHighlights();
+						threadStateBar.setEnabled(false);
+						threadStateBar.setString("Thread: Finished");
 					}
 
 					System.out.println(result);
 					System.out.println("Interpreted successfully... in " + (endTime-beginTime) + " ms");
 				}
 			}, "RunSelectionAction");
+			threadStateBar.setEnabled(false);
+			threadStateBar.setString("Step requested: " + schemeUtility.evaluator.stepRequested);
 			interpreterThread.start();
 		}
 	};
@@ -306,6 +319,8 @@ public class InterpreterGUI {
 	WebToggleButton regularModeButton = new WebToggleButton("Regular Mode");
 	WebCheckBox implicitBeginWrapping = new WebCheckBox("Implicit Begin-Wrapping",true);
 	WebButton helpButton = new WebButton(loadIcon("Help Blue Button.png"));
+//	WebLabel threadStateLabel = new WebLabel("");
+	WebProgressBar threadStateBar = new WebProgressBar();
 
     WebStatusBar currentExpressionStatusBar = new WebStatusBar();
     
@@ -434,6 +449,14 @@ public class InterpreterGUI {
 			}
 		});
 		menuBar.add(helpButton);
+//		menuBar.add(threadStateLabel);
+		
+		menuBar.add(threadStateBar);
+		threadStateBar.setIndeterminate ( true );
+		threadStateBar.setStringPainted ( true );
+		threadStateBar.setEnabled(false);
+		threadStateBar.setString("Thread: Finished");
+		
 		modeButtonGroup.setButtonsDrawFocus(true);
 		regularModeButton.setSelected(true);
 		regularModeButton.addItemListener(new ItemListener() {
@@ -487,6 +510,8 @@ public class InterpreterGUI {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				schemeUtility.evaluator.stepRequested = true;
+				threadStateBar.setEnabled(true);
+				threadStateBar.setString("Step requested: " + schemeUtility.evaluator.stepRequested);
 				try {
 					editor.removeAllLineHighlights();
 					editor.addLineHighlight(schemeUtility.evaluator.currentExpression.getLineNumber(), Color.GRAY);
@@ -742,12 +767,16 @@ public class InterpreterGUI {
 			singleStepModeButton.setSelected(false);
 			regularModeButton.setSelected(true);
 			schemeUtility.evaluator.stepRequested = true;
+			threadStateBar.setEnabled(true);
+			threadStateBar.setString("Step requested: " + schemeUtility.evaluator.stepRequested);
 		} else if (target == Mode.SingleStep) {
 			resume.setEnabled(true);
 			stepForward.setEnabled(true);
 			singleStepModeButton.setSelected(true);
 			regularModeButton.setSelected(false);
 			schemeUtility.evaluator.stepRequested = false;
+			threadStateBar.setEnabled(false);
+			threadStateBar.setString("Step requested: " + schemeUtility.evaluator.stepRequested);
 		}
 	}
 

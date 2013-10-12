@@ -286,6 +286,8 @@ public class SchemeEvaluator {
 			gui.recreateStackTab();
 			gui.recreateCurrentEnvironmentTab();
 			stepRequested = false;
+			gui.threadStateBar.setEnabled(false);
+			gui.threadStateBar.setString("Step requested: " + gui.schemeUtility.evaluator.stepRequested);
 		} else if (mode == Mode.Regular) {
 			stepRequested = true;
 		}
