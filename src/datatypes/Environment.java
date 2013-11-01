@@ -42,7 +42,6 @@ public class Environment {
 			env.put(key, value);
 		} else {
 			env.put(key, value);
-			SchemeUtility.getInstance().addAutoCompletion(key);
 		}
 	}
 

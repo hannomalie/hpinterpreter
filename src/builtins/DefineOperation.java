@@ -1,6 +1,7 @@
 package builtins;
 
 import main.SchemeEvaluator;
+import main.SchemeUtility;
 import datatypes.Environment;
 import datatypes.ParsedList;
 import datatypes.SchemeExpression;
@@ -31,6 +32,7 @@ public class DefineOperation extends BuiltInOperation {
 				SchemeExpression definition = params.get(1);
 				try {
 					env.define(name.getValue(), su.evaluate(definition, env));
+					SchemeUtility.getInstance().addAutoCompletion(name.getValue());
 					debug("defined " + name.getValue() + " as " + env.lookup(name.getValue(), name));
 				} catch (ReservedKeyWordException e) {
 					e.printStackTrace();
