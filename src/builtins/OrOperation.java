@@ -5,6 +5,7 @@ import java.util.List;
 
 import datatypes.Environment;
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -27,17 +28,17 @@ public class OrOperation extends BuiltInOperation {
 				paramsEvaluated.add(su.evaluate(schemeExpression, env));
 			}
 			
-			Class<?> c = haveAllCommonDataType(paramsEvaluated);
+//			Class<?> c = haveAllCommonDataType(paramsEvaluated);
 			
-			if (SchemeList.class.equals(c)) {
+//			if (SchemeBoolean.class.equals(c)) {
 				for (SchemeExpression schemeExpression : paramsEvaluated) {
-					if (((SchemeList) schemeExpression).getList().size() != 0) {
+					if (((SchemeBoolean) schemeExpression).equals(SchemeBoolean.TRUE())) {
 						return SchemeList.TRUE();
 					}
 				}
-				return SchemeExpression.TRUE();
-			}
-			throw new InvalidDataTypeException("And", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", c.getName());
+				return SchemeExpression.FALSE();
+//			}
+//			throw new InvalidDataTypeException("Or", params.get(0).getLineNumber(), params.get(0).getPosition(), "list", c.getName());
 		}
 
 }

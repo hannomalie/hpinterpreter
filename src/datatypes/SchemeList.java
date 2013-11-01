@@ -124,9 +124,9 @@ public class SchemeList extends ParsedList implements Iterable<SchemeExpression>
 	@Override
 	public boolean equals (Object object) {
 		if (object instanceof SchemeList) {
-			if (object == SchemeList.TRUE() && this.size() >= 1) {
+			if (object == SchemeExpression.TRUE() && this.size() >= 1) {
 				return true;
-			} else if (this == SchemeExpression.TRUE() && ((SchemeList) object).size() >= 1) {
+			} else if (this.equals(SchemeExpression.TRUE()) && ((SchemeList) object).size() >= 1) {
 				return true;
 			}
 

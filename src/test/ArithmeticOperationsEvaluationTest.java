@@ -28,10 +28,22 @@ public class ArithmeticOperationsEvaluationTest {
 		Assert.assertEquals("2", result.getValue());
 	}
 	@Test
+	public void simpleIntPlusEvaluationNegative() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpretAndReset("(+ -1 1)");
+		Assert.assertTrue(result instanceof SchemeInt);
+		Assert.assertEquals("0", result.getValue());
+	}
+	@Test
 	public void simpleFloatPlusEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(+ 1.2 1.2)");
 		Assert.assertTrue(result instanceof SchemeFloat);
 		Assert.assertEquals("2.4", result.getValue());
+	}
+	@Test
+	public void simpleFloatPlusEvaluationNegative() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpretAndReset("(+ -1.2 1.2)");
+		Assert.assertTrue(result instanceof SchemeFloat);
+		Assert.assertEquals("0.0", result.getValue());
 	}
 	@Test
 	public void simpleFloatMinusEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {

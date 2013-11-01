@@ -66,7 +66,7 @@ public class SchemeParser {
 
 			return  (ParsedList) result.getList().get(0);
 		} catch (SyntaxErrorException e) {
-			return SchemeExpression.TRUE();
+			return SchemeExpression.NIL();
 		}
 	}
 	

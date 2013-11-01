@@ -5,6 +5,7 @@ import java.util.List;
 
 import datatypes.Environment;
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;

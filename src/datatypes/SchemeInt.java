@@ -24,6 +24,14 @@ public class SchemeInt extends SchemeExpression implements BuiltInDatatype {
 
 	@Override
 	public String getPattern() {
-		return "\\d+";
+		return "-?\\d+";
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (obj instanceof SchemeInt) {
+			return ((SchemeInt) obj).getValue() == getValue();
+		}
+		return false;
 	}
 }

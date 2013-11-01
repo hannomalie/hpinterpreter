@@ -18,17 +18,14 @@ public class PrintOperation extends BuiltInOperation {
 		public SchemeExpression process(ParsedList params, Environment env) throws InvalidParameterCountException, ReservedKeyWordException {
 			String output = "";
 			
-			try {
-				output += su.evaluate(params.get(0), env);
-			} catch (SymbolException e) {
-				System.err.println(e);
-				return new SchemeVoid();
-			}
+			SchemeExpression result = su.evaluate(params.get(0), env);
+			
+			output += result;
 			
 			System.out.println(">>> " + output.trim());
 
-			debug("print returns nil");
-			return new SchemeVoid();
+			debug("print returns " + result);
+			return result;
 		}
 
 }

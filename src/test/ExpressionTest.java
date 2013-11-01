@@ -9,6 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeInt;
 import datatypes.SchemeList;
@@ -28,12 +29,19 @@ public class ExpressionTest {
 	public void resetEnvironments() {
 		util.resetEnvironment();
 	}
-	
+
 	@Test
 	public void simpleParsing() throws SyntaxErrorException {
 		ParsedList result = parser.parseAll("(+ 1 1)");
 		Assert.assertTrue(result instanceof ParsedList);
 		Assert.assertEquals("+", result.first().getValue());
+	}
+	
+	@Test
+	public void booleanParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {
+		SchemeExpression result = util.interpret("(true)");
+		Assert.assertTrue(result instanceof SchemeBoolean);
+		Assert.assertEquals("true", result.getValue());		
 	}
 	@Test
 	public void multipleExpressionsParsing() throws SyntaxErrorException, SymbolException, InvalidParameterCountException, ReservedKeyWordException {

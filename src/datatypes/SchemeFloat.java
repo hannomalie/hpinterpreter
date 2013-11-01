@@ -23,8 +23,15 @@ public class SchemeFloat extends SchemeExpression implements BuiltInDatatype {
 
 	@Override
 	public String getPattern() {
-		return "\\d*\\.\\d*";
+		return "-?\\d*\\.\\d*";
 	}
-	
+
+	@Override
+	public boolean equals(Object obj) {
+		if (obj instanceof SchemeFloat) {
+			return ((SchemeFloat) obj).getValue() == getValue();
+		}
+		return false;
+	}
 
 }

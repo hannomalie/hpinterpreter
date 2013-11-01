@@ -2,6 +2,7 @@ package builtins;
 
 import datatypes.Environment;
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeList;
 import exceptions.InvalidDataTypeException;
@@ -26,7 +27,7 @@ public class IfOperation extends BuiltInOperation {
 			if (params.get(0) instanceof ParsedList) {
 			//if(true){ 
 				SchemeExpression evaluatedParam = su.evaluator.evaluate(params.get(0), env);
-				if (((ParsedList) evaluatedParam).size() == 0) {
+				if (((SchemeBoolean) evaluatedParam).equals(SchemeBoolean.FALSE())) {
 					debug("if has a false - evaluates " + params.get(2));
 					//if (params.get(2) instanceof ParsedList) {
 					if (true) {

@@ -9,6 +9,7 @@ import main.SchemeUtility;
 import org.junit.Test;
 
 import datatypes.Environment;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -24,7 +25,6 @@ public class ComparisonOperationsTest {
 	@Test
 	public void simpleLessThanEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(< 1 2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test(expected=InvalidParameterCountException.class)
@@ -35,37 +35,31 @@ public class ComparisonOperationsTest {
 	@Test
 	public void simpleGreaterThanEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(> 1 2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.FALSE());
 	}
 	@Test
 	public void simpleGreaterThanEqualEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(>= 2 2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test
 	public void simpleIntEqualsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(= 2 2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test
 	public void simpleFloatEqualsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(= 2.1 2.2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.FALSE());
 	}
 	@Test
 	public void simpleStringEqualsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(= \"test\" \"test\")");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test
 	public void simpleUnEqualsEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		SchemeExpression result = util.interpretAndReset("(!= 1 2)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.TRUE());
 	}
 	@Test
@@ -108,15 +102,13 @@ public class ComparisonOperationsTest {
 	public void identityEvaluation() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		util.interpret("(define a 2)");
 		SchemeExpression result = util.interpret("(eq? a a)");
-		Assert.assertTrue(result instanceof SchemeList);
-		Assert.assertEquals(result, SchemeExpression.TRUE());
+		Assert.assertEquals(SchemeExpression.TRUE(), result);
 	}
 	@Test
 	public void identityEvaluation2() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 		util.interpret("(define a 2)");
 		util.interpret("(define b 2)");
 		SchemeExpression result = util.interpret("(eq? a b)");
-		Assert.assertTrue(result instanceof SchemeList);
 		Assert.assertEquals(result, SchemeExpression.FALSE());
 	}
 }

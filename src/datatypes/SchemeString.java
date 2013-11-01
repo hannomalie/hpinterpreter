@@ -25,4 +25,13 @@ public class SchemeString extends SchemeExpression implements BuiltInDatatype {
 	public String getPattern() {
 		return "\".*\"";
 	}
+	
+
+	@Override
+	public boolean equals(Object obj) {
+		if (obj instanceof SchemeString) {
+			return ((SchemeString) obj).getValue() == getValue();
+		}
+		return false;
+	}
 }

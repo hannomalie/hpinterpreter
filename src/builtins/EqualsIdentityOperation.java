@@ -5,6 +5,7 @@ import java.util.List;
 
 import datatypes.Environment;
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -28,7 +29,7 @@ public class EqualsIdentityOperation extends BuiltInOperation {
 		}
 		
 		if (paramsEvaluated.size() != 2) {
-			throw new InvalidParameterCountException("equals", params, 2, paramsEvaluated.size());
+			throw new InvalidParameterCountException("eq?", params, 2, paramsEvaluated.size());
 		}
 		
 //		Class<?> c = null;
@@ -38,7 +39,7 @@ public class EqualsIdentityOperation extends BuiltInOperation {
 //			return SchemeExpression.FALSE();
 //		}
 		
-		if (paramsEvaluated.get(0) == paramsEvaluated.get(1)) {
+		if (paramsEvaluated.get(0).equals(paramsEvaluated.get(1))) {
 			return SchemeExpression.TRUE();
 		} else {
 			return SchemeExpression.FALSE();

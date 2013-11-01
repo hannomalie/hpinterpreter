@@ -35,6 +35,7 @@ import builtins.SetOperation;
 import builtins.UnEqualsOperation;
 import datatypes.Environment;
 import datatypes.ParsedList;
+import datatypes.SchemeBoolean;
 import datatypes.SchemeExpression;
 import datatypes.SchemeFloat;
 import datatypes.SchemeInt;
@@ -152,10 +153,10 @@ public class SchemeEvaluator {
 				return SchemeList.NIL();
 				
 			} else if (firstTokens.startsWith("true")) {
-				return SchemeList.TRUE();
+				return SchemeExpression.TRUE();
 				
 			} else if (firstTokens.startsWith("false")) {
-				return SchemeList.FALSE();
+				return SchemeExpression.FALSE();
 				
 			} else if (firstTokens.startsWith("cons")) {
 				return (new ConsOperation()).process(rest, env);
@@ -254,6 +255,13 @@ public class SchemeEvaluator {
 		} else if (ex instanceof SchemeVoid || token == "void") {
 			debug(token + " is void");
 			return ex;
+		} else if (token.matches(SchemeExpression.TRUE().getPattern())) {
+			debug(token + " is boolean");
+			if (token == "false") {
+				return SchemeExpression.FALSE();
+			} else {
+				return SchemeExpression.TRUE();
+			}
 		} else if (token.matches(_symbol)) {
 //			debug(env.getEnv().toString());
 			debug(token + " matches symbol and is looked up");
