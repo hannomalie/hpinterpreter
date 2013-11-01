@@ -11,6 +11,7 @@
 * Can **run JavaScript** afterwards
 * Several other **debug** functions... verbose output, stack printing, AST-view, live environment manipulation
 * Rhich Editor with intelligent Syntax Highlighting, selection execution, shortcuts etc.
+* Errors with line numbers and curret location
 
 ## Usage options
 
