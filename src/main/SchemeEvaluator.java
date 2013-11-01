@@ -221,7 +221,7 @@ public class SchemeEvaluator {
 				debug(firstTokens + " is symbol and looked up");
 				SchemeExpression symbol = evaluate(env.lookup(firstTokens, first), env);
 				if (symbol instanceof SchemeProcedure) {
-					return evaluate(((SchemeProcedure) symbol).process(rest, env), env);
+					return evaluate((new SchemeProcedure((SchemeProcedure) symbol)).process(rest, env), env);
 				}
 				return evaluate(symbol, env);
 			} else if (firstTokens.matches(_float)) {
@@ -235,7 +235,7 @@ public class SchemeEvaluator {
 
 				debug(toEvaluate + " should be evaluated");
 				if (toEvaluate instanceof SchemeProcedure) {
-					return ((SchemeProcedure) toEvaluate).process(rest, env);
+					return (new SchemeProcedure((SchemeProcedure) toEvaluate)).process(rest, env);
 				}
 				return evaluate(toEvaluate, env);
 			}

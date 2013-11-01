@@ -20,8 +20,13 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 		this.params = (ParsedList) params;
 		this.body =  body;
 		this.env = env;
-		
-		lambdaReset();
+	}
+	
+	// makes a deep copy of the closure to ensure no state is overriden if a defined closure is referenced more than once
+	public SchemeProcedure(SchemeProcedure template) {
+		this.params = template.params;
+		this.body = template.body;
+		this.env = new Environment(template.env.getParent());
 	}
 	
 	@Override
@@ -35,30 +40,18 @@ public class SchemeProcedure extends SchemeSymbol implements BuiltInDatatype {
 			throw new InvalidParameterCountException(getPattern(), rest, this.params.size(), rest.size());
 		} else {
 			for (int i = 0; i < rest.size(); i++) {
-//				try {
-//					this.env.define(this.params.get(i).getValue(), su.evaluate(rest.get(i), env));
-//				} catch (ReservedKeyWordException
-//						| SymbolException e) {
+				try {
+					this.env.define(this.params.get(i).getValue(), su.evaluate(rest.get(i), env));
+				} catch (ReservedKeyWordException
+						| SymbolException e) {
 
 					this.env.update(this.params.get(i).getValue(), su.evaluate(rest.get(i), env));
-//				}
+				}
 			}
 		}
 		SchemeExpression result = su.evaluate(this.body, this.env);
 
 		return result;
-	}
-
-	private void lambdaReset() {
-		this.env.setEnv(new HashMap<String, SchemeExpression>());
-		for (int i = 0; i < params.size(); i++) {
-			try {
-				this.env.define(params.get(i).getValue(), SchemeList.NIL());
-			} catch (SymbolException | ReservedKeyWordException
-					| InvalidParameterCountException e) {
-				e.printStackTrace();
-			}
-		}
 	}
 	
 	@Override

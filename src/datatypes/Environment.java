@@ -112,4 +112,12 @@ public class Environment {
 	public void setEnv(Map<String, SchemeExpression> env) {
 		this.env = env;
 	}
+
+	public Environment getParent() {
+		return parent;
+	}
+
+	public void setParent(Environment parent) {
+		this.parent = parent;
+	}
 }

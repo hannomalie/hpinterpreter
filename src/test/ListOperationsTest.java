@@ -83,7 +83,7 @@ public class ListOperationsTest {
 	}
 
 	@Test
-	@Ignore
+//	@Ignore
 	public void quickSortTestVonRaphael() throws SymbolException, InvalidParameterCountException, ReservedKeyWordException {
 //		SchemeUtility.getInstance().setDebug(true);
 		SchemeUtility.getInstance().interpret("(define (append2 l1 l2) (if (= l1 nil) (l2) (cons (first l1) (append2 (rest l1) l2))))");
@@ -101,7 +101,7 @@ public class ListOperationsTest {
 		expected.add(new SchemeInt("2"));
 		expected.add(new SchemeInt("3"));
 		expected.add(new SchemeInt("4"));
-		Assert.assertEquals(expected, result);
+		Assert.assertEquals(expected.toString(), result.toString());
 //		SchemeUtility.getInstance().setDebug(false);
 	}
 
