@@ -119,7 +119,7 @@ These are the built in datatypes
 
 ## IDE
 
-![alt text](https://bitbucket.org/hannespernpeintner/hpinterpreter/raw/eaeee1c372a70c9df346cb7d7dbee95681f9b607/img/HPInterpreter_example.PNG "Logo Title Text 1")
+![alt text](https://bitbucket.org/hannespernpeintner/hpinterpreter/raw/91d86c2864010cdd6827600cd01801f5a16e9870/img/HPInterpreter_example.PNG "Logo Title Text 1")
 
 The IDE is just a comprehensive interface for the Lisp interpreter. The interpreter itself is stateless. However, the wrapping utility used by the IDE, is not. It uses a global environment which you have to reset if you want to interpret from scratch.
 
