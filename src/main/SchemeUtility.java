@@ -21,8 +21,8 @@ public class SchemeUtility {
 
 	private InterpreterGUI gui = null;
 	private static SchemeUtility uniqInstance;
-	public static final String[] keywords = {"+", "-", "*", "//", "<=", ">=", "<", ">", "!=", "=", "max", "min", "list", "nil", "cons", "first", "head", "car",
-		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote", "begin", "and", "or"};
+	public static final String[] keywords = {"+", "-", "*", "//", "%", "<=", ">=", "<", ">", "!=", "=", "eq?", "max", "min", "list", "nil", "true", "false", "cons", "first", "head", "car",
+		"rest", "tail", "cdr", "length", "if", "define", "print", "set!", "lambda", "let", "quote", "begin", "and", "or", "void"};
 	public final SchemeParser parser = new SchemeParser();
 	public final SchemeEvaluator evaluator = new SchemeEvaluator();
 	public Environment globalEnvironment = new Environment();

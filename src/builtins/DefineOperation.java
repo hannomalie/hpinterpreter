@@ -30,8 +30,10 @@ public class DefineOperation extends BuiltInOperation {
 			if (params.size() == 2 && params.get(0).getValue().matches(SchemeEvaluator._symbol)) {
 				SchemeSymbol name = new SchemeSymbol(params.get(0).getValue());
 				SchemeExpression definition = params.get(1);
+				SchemeExpression value = SchemeExpression.NIL();
 				try {
-					env.define(name.getValue(), su.evaluate(definition, env));
+					value = su.evaluate(definition, env);
+					env.define(name.getValue(), value);
 					SchemeUtility.getInstance().addAutoCompletion(name.getValue());
 					debug("defined " + name.getValue() + " as " + env.lookup(name.getValue(), name));
 				} catch (ReservedKeyWordException e) {
@@ -40,7 +42,8 @@ public class DefineOperation extends BuiltInOperation {
 					System.err.println(e);
 				}
 
-				return new SchemeVoid();
+//				return new SchemeVoid();
+				return value;
 				
 			} else if (params.size() == 2 && params.get(0) instanceof ParsedList && params.get(1) instanceof ParsedList) {
 				ParsedList definition = (ParsedList) params.get(0);
@@ -54,7 +57,8 @@ public class DefineOperation extends BuiltInOperation {
 				} catch (ReservedKeyWordException | SymbolException e) {
 					System.err.println(e);
 				}
-				return new SchemeVoid();
+//				return new SchemeVoid();
+				return lambda;
 			}
 			throw new InvalidDataTypeException("define", params.get(0).getLineNumber(), params.get(0).getPosition(), "symbol, list", params.get(0).getClass().getName());
 		}
